@@ -1,0 +1,32 @@
+/* Design tokens — DESIGN.md v1.10 (P1 approved). Graphite night-sea / paper daylight. */
+:root {
+  --font-sans: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+  --font-serif: 'Guinsoo Serif Subset', Georgia, 'Songti SC', SimSun, serif;
+  --font-mono: ui-monospace, 'Cascadia Code', Consolas, 'Courier New', monospace;
+  --space-1: 8px; --space-2: 16px; --space-3: 24px; --space-4: 32px; --space-6: 48px; --space-8: 64px; --space-12: 96px;
+  --radius-card: 12px; --radius-pill: 999px; --radius-code: 8px;
+  --read-width: 720px; --list-width: 1080px;
+  --dur-fast: 150ms; --dur-med: 200ms; --dur-slow: 300ms;
+}
+:root[data-theme='dark'] {
+  --bg-top: #1E2126; --bg-mid: #16181C; --bg-bot: #0C0D0F;
+  --surface: #24282E;
+  --text: #F2EDE4; --text-sub: #A8B0B8;
+  --accent: #E8B45A; --accent-2: #FF7E67;
+  --link: #8FB6C9;
+  --border: rgba(168, 176, 184, .15);
+  --code-bg: #14171A;
+  --ok: #6FCF97; --warn: #E8B45A; --err: #FF7E67;
+  color-scheme: dark;
+}
+:root[data-theme='light'] {
+  --bg-top: #F7F4EE; --bg-mid: #F4F1E9; --bg-bot: #F2EEE5;
+  --surface: #FFFFFF;
+  --text: #16283C; --text-sub: #5A7186;
+  --accent: #A8762A; --accent-2: #D95B43;
+  --link: #2E6F9E;
+  --border: rgba(22, 40, 60, .12);
+  --code-bg: #F0ECE2;
+  --ok: #2E7D51; --warn: #A8762A; --err: #C0452E;
+  color-scheme: light;
+}

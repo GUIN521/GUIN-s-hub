@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env.local
+.npm-cache/
+.pnpm-store/
+*.log
+.DS_Store
+# legacy prototype & reference doc kept out of the repo
+my site/
+其他人的个人网站.doc
