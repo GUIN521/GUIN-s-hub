@@ -1,0 +1,19 @@
+/* Home hero (night-sea business card). Content wiring lands P3/P4/P6. */
+.hero { text-align: center; padding: var(--space-8) 0 var(--space-6); position: relative; }
+.avatar { width: 112px; height: 112px; border-radius: 50%; border: 3px solid var(--accent); box-shadow: 0 0 0 10px color-mix(in srgb, var(--accent) 12%, transparent); display: inline-flex; align-items: center; justify-content: center; font-family: var(--font-serif); font-size: 46px; color: var(--accent); background: var(--surface); }
+.hero h1 { font-family: var(--font-serif); font-size: 56px; line-height: 1.15; margin: var(--space-3) 0 0; font-weight: 600; }
+.hero .slogan { font-family: var(--font-serif); font-size: 30px; margin: var(--space-2) 0 0; }
+.hero .tags { display: flex; gap: var(--space-2); justify-content: center; flex-wrap: wrap; margin-top: var(--space-3); }
+.hero .socials { display: flex; gap: var(--space-2); justify-content: center; margin-top: var(--space-3); }
+.horizon { height: 1px; background: linear-gradient(90deg, transparent, var(--link), transparent); margin: var(--space-4) 0 0; }
+.sea { height: 120px; background: linear-gradient(180deg, color-mix(in srgb, var(--link) 12%, transparent), transparent); }
+.section-title { display: flex; align-items: baseline; justify-content: space-between; margin: var(--space-6) 0 var(--space-3); }
+.section-title h2 { font-size: 26px; margin: 0; }
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-3); }
+@media (max-width: 1079px) { .cards { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 767px) { .cards { grid-template-columns: 1fr; } .hero h1 { font-size: 40px; } .hero .slogan { font-size: 24px; } }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: var(--space-3); transition: transform var(--dur-fast), border-color var(--dur-fast); }
+.card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+.card h3 { margin: var(--space-2) 0 var(--space-1); font-size: 19px; }
+.card p { color: var(--text-sub); font-size: 14px; margin: 0; }
+.card .meta { color: var(--text-sub); font-size: 13px; margin-top: var(--space-2); }
