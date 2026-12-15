@@ -33,3 +33,13 @@ Project Settings → API：复制 Project URL 与 anon public key。
 - 管理员(authenticated + admin_users)：全部内容表增删改查 + 构建记录 + Storage 写。
 - admin_users 写入仅 service_role（引导时用 SQL），杜绝自我提权。
 - Storage：covers/post-images ≤2MB、avatars ≤1MB，仅 jpg/png/webp；写仅管理员。
+## P6 触发链开通（方案 B：GitHub Actions）
+1. GitHub 建仓库并推送本仓库（含 .github/workflows/deploy.yml）。
+2. GitHub → Settings → Secrets and variables → Actions：
+   - Secrets：CLOUDFLARE_API_TOKEN（Cloudflare API token，Pages:Edit）、CLOUDFLARE_ACCOUNT_ID。
+   - Variables：VITE_SUPABASE_URL、VITE_SUPABASE_ANON_KEY（公开安全）。
+3. Cloudflare Pages 项目名 guinsoo-site（wrangler 首次部署自动创建）。
+4. GitHub PAT（fine-grained：该 repo Actions read/write + Contents read）→ Supabase Edge Functions Secrets：GH_PAT、GH_OWNER、GH_REPO。
+5. 部署 Edge Functions：supabase functions deploy rebuild build-status（或 Dashboard 粘贴 supabase/functions/*/index.ts）。
+6. 后台发布/下架 → invoke rebuild → Actions build:full → wrangler pages deploy；构建记录页「刷新状态」回写 site_builds。
+安全：GH_PAT 仅存 Edge Function secrets；CF token 仅存 GitHub secrets；service_role 仅 Supabase 运行时注入 Edge Function，不进前端/仓库；SSG 读已发布数据用公开 anon key。
