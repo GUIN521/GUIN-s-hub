@@ -7,6 +7,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:ssg": "node scripts/build-ssg.js",
+    "build:full": "node scripts/build-ssg.js && vite build",
     "preview": "vite preview"
   },
   "devDependencies": {

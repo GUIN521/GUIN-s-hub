@@ -9,14 +9,16 @@ import { renderExperiences } from './views/experiences.js';
 import { renderFriends } from './views/friends.js';
 import { renderFiles } from './views/files.js';
 import { renderBuilds } from './views/builds.js';
+import { renderPosts } from './views/posts.js';
+import { renderTaxonomy } from './views/taxonomy.js';
 const placeholder = (title, note) => async (out) => { out.innerHTML = '<section class="panel"><h2>' + title + '</h2><p class="muted">' + note + '</p></section>'; };
 const routes = {
   dashboard: renderDashboard, settings: renderSettings, profile: renderProfile,
   projects: renderProjects,
   skills: renderSkills,
   experiences: renderExperiences,
-  posts: placeholder('博客管理', 'P6 接入 Markdown 编辑器与发布链。'),
-  taxonomy: placeholder('分类与标签', 'P6 接入管理。'),
+  posts: renderPosts,
+  taxonomy: renderTaxonomy,
   friends: renderFriends,
   files: renderFiles,
   builds: renderBuilds,
