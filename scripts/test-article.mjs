@@ -1,0 +1,26 @@
+// DOM-level test: mount the article template in jsdom and verify rendering + sanitization + TOC + copy buttons.
+import { readFileSync } from 'node:fs';
+import { JSDOM } from 'jsdom';
+import createDOMPurify from 'dompurify';
+const dom = new JSDOM('<body><div data-article-body></div><aside data-toc></aside><span data-title></span><span data-cat></span><span data-date></span><span data-words></span><span data-minutes></span><div data-tags></div><p data-fixture-note hidden></p></body>');
+global.document = dom.window.document;
+global.window = dom.window;
+const { mountArticle } = await import('../src/js/article.js');
+const md = readFileSync(new URL('../fixtures/sample-post.md', import.meta.url), 'utf8');
+mountArticle({ meta: { title: 'T', category: 'C', tags: ['a'], date: '2026-12-14', fixture: true }, md }, createDOMPurify(dom.window));
+const d = dom.window.document;
+let ok = true;
+const t = (n, c) => { console.log((c ? 'PASS ' : 'FAIL ') + n); if (!c) ok = false; };
+const body = d.querySelector('[data-article-body]');
+t('body rendered headings', body.querySelectorAll('h2').length >= 4);
+t('no script injected', body.querySelectorAll('script').length === 0);
+t('no onerror attr', !body.innerHTML.includes('onerror'));
+t('toc links match headings', d.querySelectorAll('[data-toc] a').length >= 4);
+t('copy buttons on code blocks', d.querySelectorAll('.copy-btn').length === body.querySelectorAll('pre').length);
+t('words meta set', /约 \d+ 字/.test(d.querySelector('[data-words]').textContent));
+t('minutes meta set', /预计 \d+ 分钟/.test(d.querySelector('[data-minutes]').textContent));
+t('tags rendered', d.querySelectorAll('[data-tags] .chip').length === 1);
+t('fixture note visible', d.querySelector('[data-fixture-note]').hidden === false);
+t('no xss global', dom.window.__xss === undefined);
+console.log(ok ? 'ARTICLE DOM TEST OK' : 'ARTICLE DOM TEST FAILED');
+process.exit(ok ? 0 : 1);

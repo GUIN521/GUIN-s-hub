@@ -1,6 +1,12 @@
+import { renderChrome } from './chrome.js';
 import { initTheme } from './theme.js';
 import { initNav } from './nav.js';
+import { initFilters } from './filter.js';
+import { initWater } from './ripple.js';
+renderChrome();
 initTheme();
 initNav();
+initFilters();
+initWater();
 const year = document.querySelector('[data-year]');
 if (year) year.textContent = String(new Date().getFullYear());

@@ -1,0 +1,12 @@
+/* Dynamic water: ambient waves + pointer ripple. transform/opacity only. */
+.sea-live { position: relative; overflow: hidden; color: var(--link); cursor: pointer; }
+.sea-live .wave { position: absolute; left: 0; bottom: 0; width: 200%; height: 100%; animation: drift linear infinite; will-change: transform; }
+.sea-live .wave.w2 { animation-direction: reverse; bottom: -6px; }
+@keyframes drift { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.sea-live.no-motion .wave { animation: none; }
+.ripple { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border: 2px solid currentColor; border-radius: 50%; opacity: .7; animation: ripple 900ms ease-out forwards; pointer-events: none; }
+@keyframes ripple { from { transform: scale(1); opacity: .7; } to { transform: scale(14); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .sea-live .wave { animation: none !important; }
+  .ripple { display: none; }
+}

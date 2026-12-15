@@ -1,0 +1,19 @@
+/* Article detail layout: reading column + sticky TOC + code copy. */
+.article-layout { display: grid; grid-template-columns: minmax(0, var(--read-width)) 260px; gap: var(--space-4); justify-content: center; }
+@media (max-width: 1079px) { .article-layout { grid-template-columns: minmax(0, var(--read-width)); } .toc { order: -1; position: static; } }
+.article-head h1 { font-size: 34px; line-height: 1.3; margin: var(--space-2) 0; }
+.article-meta { display: flex; gap: var(--space-2); flex-wrap: wrap; color: var(--text-sub); font-size: 14px; align-items: center; }
+.article-body { font-size: 16px; }
+.article-body pre { position: relative; padding-top: 56px; }
+.article-body table { display: block; max-width: 100%; overflow-x: auto; }
+.copy-btn { position: absolute; top: 4px; right: 4px; min-width: 44px; min-height: 44px; background: var(--surface); border: 1px solid var(--border); color: var(--text-sub); border-radius: 6px; font-size: 12px; padding: 2px 10px; cursor: pointer; }
+.copy-btn:hover { color: var(--accent); border-color: var(--accent); }
+.toc { position: sticky; top: 88px; align-self: start; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: var(--space-2); max-height: 70vh; overflow-y: auto; }
+.toc h2 { font-size: 16px; margin: 0 0 var(--space-1); }
+.toc a { display: block; color: var(--text-sub); font-size: 14px; padding: 4px 8px; border-radius: 6px; }
+.toc a.toc-3 { padding-left: 20px; }
+.toc a.on { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.toc a:hover { text-decoration: none; color: var(--text); }
+.fixture-note { border: 1px dashed var(--warn); color: var(--warn); border-radius: 8px; padding: 8px 14px; font-size: 13px; margin-bottom: var(--space-2); }
+.article-tags { display: flex; gap: 6px; margin: var(--space-3) 0; }
+.article-nav { display: flex; justify-content: space-between; gap: var(--space-2); margin: var(--space-4) 0; color: var(--text-sub); }
