@@ -4,29 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Guinsoo · 海的那边是什么</title>
-  <meta name="description" content="Guinsoo 的个人展示与博客：网络安全学习、编程笔记与随笔。" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <script>(function(){try{var t=localStorage.getItem('guinsoo-theme');if(t!=='light'&&t!=='dark')t='dark';document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='dark';}})();</script>
   <link rel="stylesheet" href="/src/styles/tokens.css" />
   <link rel="stylesheet" href="/src/styles/base.css" />
   <link rel="stylesheet" href="/src/styles/home.css" />
+  <link rel="stylesheet" href="/src/styles/water.css" />
 </head>
 <body>
-  <header class="nav">
-    <div class="wrap nav-inner">
-      <a class="brand" href="/" data-path="/">Guinsoo</a>
-      <button class="nav-burger" aria-label="打开菜单" aria-expanded="false">☰</button>
-      <nav class="nav-links" aria-label="主导航">
-        <a href="/" data-path="/">首页</a>
-        <a href="/about/" data-path="/about">关于我</a>
-        <a href="/works/" data-path="/works">项目</a>
-        <a href="/blog/" data-path="/blog">博客</a>
-        <a href="/links/" data-path="/links">友链</a>
-        <button class="theme-toggle" aria-label="切换主题"><span class="knob"></span></button>
-      </nav>
-    </div>
-  </header>
-  <main class="wrap">
+  <div data-nav></div>  <main class="wrap">
     <section class="hero">
       <span class="avatar" aria-hidden="true">G</span>
       <h1>Guinsoo</h1>
@@ -36,7 +22,6 @@
         <span class="chip">网络安全学习者</span>
         <span class="chip">江西财经大学</span>
       </div>
-      <!-- P2 scaffolding: real social URLs arrive from site_settings in P4/P5 -->
       <div class="socials">
         <span class="social-dot" title="GitHub（P4 接入）">GH</span>
         <span class="social-dot" title="邮箱（P4 接入）">@</span>
@@ -44,24 +29,9 @@
     </section>
     <div class="horizon" aria-hidden="true"></div>
     <div class="sea" aria-hidden="true"></div>
-    <div class="section-title">
-      <h2>最新日志</h2>
-      <a href="/blog/">查看全部 →</a>
-    </div>
-    <!-- P2: empty state. Published posts render here after P4 (DB) + P6 (SSG). -->
+    <div class="section-title"><h2>最新日志</h2><a href="/blog/">查看全部 →</a></div>
     <div class="empty">文章将在接入 Supabase（P4）与静态生成（P6）后出现。</div>
-  </main>
-  <footer class="footer">
-    <div class="wrap footer-inner">
-      <span>© <span data-year>2026</span> Guinsoo · 保留所有权利</span>
-      <span data-beian hidden></span>
-      <span>动漫元素版权归原权利人所有 · 非商用 · 侵权请联系删除</span>
-      <span class="socials">
-        <span class="social-dot" title="GitHub（P4 接入）">GH</span>
-        <span class="social-dot" title="邮箱（P4 接入）">@</span>
-      </span>
-    </div>
-  </footer>
+  </main>  <div data-footer></div>
   <script type="module" src="/src/js/main.js"></script>
 </body>
 </html>

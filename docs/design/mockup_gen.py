@@ -20,7 +20,7 @@ DARK = dict(bg_top=(30,33,38), bg_bot=(12,13,15), card=(36,40,46), text=(242,237
             sub=(168,176,184), gold=(232,180,90), coral=(255,126,103), link=(143,182,201),
             border=(58,64,70), code=(20,23,26), star=True, glow=(230,232,235), glowpos=(1290,150))
 LIGHT = dict(bg_top=(247,244,238), bg_bot=(242,238,229), card=(255,255,255), text=(22,40,60),
-             sub=(90,113,134), gold=(168,118,42), coral=(217,91,67), link=(46,111,158),
+             sub=(90,113,134), gold=(138,90,22), coral=(183,71,50), link=(46,111,158),
              border=(214,208,196), code=(240,236,226), star=False, glow=(232,180,90), glowpos=(880,140))
 
 W, H = 1440, 1080
@@ -123,7 +123,13 @@ def sea(img, d, p, y, h, mx):
             ln = random.uniform(4, 14)
             od.line([(cx - ln / 2, yy), (cx + ln / 2, yy)], fill=gc + (a,), width=2)
     lx = 1345
-    od.polygon([(lx, y - 20), (lx - 120, y - 38), (lx - 120, y - 2)], fill=p['gold'] + (16,))
+    # A separate soft layer avoids a hard triangular beam edge.
+    beam = Image.new('RGBA', (W, h), (0, 0, 0, 0))
+    bd = ImageDraw.Draw(beam)
+    bd.polygon([(lx, y - 20), (lx - 120, y - 38), (lx - 120, y - 2)], fill=p['gold'] + (12,))
+    beam = beam.filter(ImageFilter.GaussianBlur(10))
+    img.paste(Image.alpha_composite(img.convert('RGBA'), beam).convert('RGB'))
+    d = ImageDraw.Draw(img)
     for yy in range(y + 70, min(y + 170, h)):
         a = int(120 * ((yy - y - 70) / 100) ** 1.5)
         od.line([(0, yy), (W, yy)], fill=(0, 0, 0, a) if night else p['bg_bot'] + (a,))

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>博客 · Guinsoo</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <script>(function(){try{var t=localStorage.getItem('guinsoo-theme');if(t!=='light'&&t!=='dark')t='dark';document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='dark';}})();</script>
+  <link rel="stylesheet" href="/src/styles/tokens.css" />
+  <link rel="stylesheet" href="/src/styles/base.css" />
+  <link rel="stylesheet" href="/src/styles/pages.css" />
+</head>
+<body>
+  <div data-nav></div>  <main class="wrap">
+    <div class="page-head"><h1>博客</h1><p class="sub">安全·CTF / 编程笔记 / 随笔 · <a href="/blog/archive/">归档</a></p></div>
+    <div data-filter-scope>
+      <div class="filter-bar">
+        <button class="chip on" data-filter-cat="">全部</button>
+        <button class="chip" data-filter-cat="security">安全·CTF</button>
+        <button class="chip" data-filter-cat="notes">编程笔记</button>
+        <button class="chip" data-filter-cat="essay">随笔</button>
+        <input data-filter-search type="search" placeholder="关键词…" aria-label="搜索文章" />
+      </div>
+      <p class="filter-meta">共 <span data-count>0</span> 篇</p>
+      <div class="cards"></div>
+      <div class="empty" data-filter-empty>还没有已发布文章。P4 接库、P6 静态生成后此处出现列表。</div>
+    </div>
+  </main>  <div data-footer></div>
+  <script type="module" src="/src/js/main.js"></script>
+</body>
+</html>

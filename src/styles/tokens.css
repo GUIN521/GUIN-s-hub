@@ -1,4 +1,4 @@
-/* Design tokens — DESIGN.md v1.10 (P1 approved). Graphite night-sea / paper daylight. */
+/* Design tokens — DESIGN.md v1.11. Graphite night-sea / paper daylight. */
 :root {
   --font-sans: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
   --font-serif: 'Guinsoo Serif Subset', Georgia, 'Songti SC', SimSun, serif;
@@ -16,6 +16,7 @@
   --link: #8FB6C9;
   --border: rgba(168, 176, 184, .15);
   --code-bg: #14171A;
+  --code-keyword: #FF7E67; --code-string: #E8B45A; --code-comment: #A8B0B8; --code-function: #8FB6C9;
   --ok: #6FCF97; --warn: #E8B45A; --err: #FF7E67;
   color-scheme: dark;
 }
@@ -23,10 +24,11 @@
   --bg-top: #F7F4EE; --bg-mid: #F4F1E9; --bg-bot: #F2EEE5;
   --surface: #FFFFFF;
   --text: #16283C; --text-sub: #5A7186;
-  --accent: #A8762A; --accent-2: #D95B43;
+  --accent: #8A5A16; --accent-2: #B74732;
   --link: #2E6F9E;
   --border: rgba(22, 40, 60, .12);
   --code-bg: #F0ECE2;
-  --ok: #2E7D51; --warn: #A8762A; --err: #C0452E;
+  --code-keyword: #AD432F; --code-string: #8A5A16; --code-comment: #52677A; --code-function: #2E6F9E;
+  --ok: #2E7D51; --warn: #8A5A16; --err: #C0452E;
   color-scheme: light;
 }

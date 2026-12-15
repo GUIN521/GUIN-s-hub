@@ -1,0 +1,23 @@
+// Node-side security/structure test of the Markdown pipeline (jsdom-backed DOMPurify).
+import { readFileSync } from 'node:fs';
+import { JSDOM } from 'jsdom';
+import createDOMPurify from 'dompurify';
+import { createRenderer, slug } from '../src/js/markdown.js';
+const purify = createDOMPurify(new JSDOM('').window);
+const render = createRenderer(purify);
+const md = readFileSync(new URL('../fixtures/sample-post.md', import.meta.url), 'utf8');
+const { html, toc, words, minutes } = render(md);
+let ok = true;
+const t = (name, cond) => { console.log((cond ? 'PASS ' : 'FAIL ') + name); if (!cond) ok = false; };
+t('no <script> in output', !/<script/i.test(html));
+t('no onerror handler in output', !/onerror/i.test(html));
+t('no javascript: urls', !/javascript:/i.test(html));
+t('toc extracted (>=4 headings)', toc.length >= 4);
+t('heading ids present', toc.every((x) => html.includes('id="' + x.id + '"')));
+t('code highlighted (hljs class)', /class="hljs/.test(html) || /language-python/.test(html));
+t('table rendered', html.includes('<table>'));
+t('words > 0', words > 0);
+t('minutes >= 1', minutes >= 1);
+t('slug unicode-safe', slug('0x01 信息收集') === '0x01-信息收集');
+console.log(ok ? 'MARKDOWN TEST OK' : 'MARKDOWN TEST FAILED');
+process.exit(ok ? 0 : 1);

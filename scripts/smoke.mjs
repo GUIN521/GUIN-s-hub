@@ -37,12 +37,29 @@ if (await waitUp('http://localhost:5173/')) {
   all &= await check('dev front', 'http://localhost:5173/', 'Guinsoo');
   all &= await check('dev admin', 'http://localhost:5173/admin/', 'Guinsoo 后台');
   all &= await check('dev theme module', 'http://localhost:5173/src/js/theme.js', 'initTheme');
+  all &= await check('dev about', 'http://localhost:5173/about/', '关于我');
+  all &= await check('dev works', 'http://localhost:5173/works/', '项目作品');
+  all &= await check('dev blog', 'http://localhost:5173/blog/', '博客');
+  all &= await check('dev archive', 'http://localhost:5173/blog/archive/', '归档');
+  all &= await check('dev links', 'http://localhost:5173/links/', '友链');
+  all &= await check('dev 404', 'http://localhost:5173/404.html', '这里到不了海的那边');
+  all &= await check('dev article template', 'http://localhost:5173/blog/_dev/', '目录');
+  all &= await check('dev category', 'http://localhost:5173/blog/category/', '分类');
+  all &= await check('dev tag', 'http://localhost:5173/blog/tag/', '标签');
 } else { all = false; console.log('FAIL dev did not boot:\n' + dev.getOut().slice(-800)); }
 await stop(dev);
 const pre = start(['preview', '--port', '4173', '--strictPort']);
 if (await waitUp('http://localhost:4173/')) {
   all &= await check('preview front', 'http://localhost:4173/', 'Guinsoo');
   all &= await check('preview admin', 'http://localhost:4173/admin/', 'Guinsoo 后台');
+  all &= await check('preview about', 'http://localhost:4173/about/', '关于我');
+  all &= await check('preview works', 'http://localhost:4173/works/', '项目作品');
+  all &= await check('preview blog', 'http://localhost:4173/blog/', '博客');
+  all &= await check('preview links', 'http://localhost:4173/links/', '友链');
+  all &= await check('preview 404', 'http://localhost:4173/404.html', '这里到不了海的那边');
+  all &= await check('preview article template', 'http://localhost:4173/blog/_dev/', '目录');
+  all &= await check('preview category', 'http://localhost:4173/blog/category/', '分类');
+  all &= await check('preview tag', 'http://localhost:4173/blog/tag/', '标签');
 } else { all = false; console.log('FAIL preview did not boot:\n' + pre.getOut().slice(-800)); }
 await stop(pre);
 console.log(all ? 'SMOKE OK' : 'SMOKE FAILED');

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>分类 · Guinsoo</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <script>(function(){try{var t=localStorage.getItem('guinsoo-theme');if(t!=='light'&&t!=='dark')t='dark';document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='dark';}})();</script>
+  <link rel="stylesheet" href="/src/styles/tokens.css" />
+  <link rel="stylesheet" href="/src/styles/base.css" />
+  <link rel="stylesheet" href="/src/styles/pages.css" />
+
+</head>
+<body>
+  <div data-nav></div>  <main class="wrap">
+    <div class="page-head"><h1 data-tax-title>分类</h1><p class="sub">共 <span data-count>0</span> 篇</p></div>
+    <div data-tax-scope="category">
+      <div class="cards" data-tax-list></div>
+      <div class="empty" data-tax-empty>该分类下还没有已发布文章（P6 生成索引后此处列出）。</div>
+    </div>
+  </main>  <div data-footer></div>
+  <script type="module" src="/src/js/main.js"></script>
+  <script type="module" src="/src/js/taxonomy-page.js"></script>
+</body>
+</html>
