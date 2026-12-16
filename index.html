@@ -16,9 +16,9 @@
   <main>
     <div class="scene">
       <section class="hero hero-overlay">
-      <span class="avatar" aria-hidden="true">G</span>
-      <h1>Guinsoo</h1>
-      <p class="slogan">海的那边是什么</p>
+      <span class="avatar" data-avatar aria-hidden="true">G</span>
+      <h1 data-name>Guinsoo</h1>
+      <p class="slogan" data-slogan>海的那边是什么</p>
       <div class="tags">
         <span class="chip">物联网工程 · 大一</span>
         <span class="chip">网络安全学习者</span>
@@ -29,11 +29,10 @@
         <span class="social-dot" title="邮箱（P4 接入）">@</span>
       </div>
       </section>
+      <img class="light-left-lines only-light" src="/assets/light-left-lines.png" alt="望向海平线的短发人物线稿">
       <img class="eren only-dark" src="/assets/eren-lines.png" alt="艾伦线稿 · 致敬《进击的巨人》">
-      <img class="eri only-light" src="/assets/eri.webp" alt="绘梨 · 致敬《再见绘梨》">
       <span class="moon only-dark" aria-hidden="true"></span>
       <span class="sun only-light" aria-hidden="true"></span>
-      <svg class="constellation only-dark" viewBox="0 0 300 120" aria-hidden="true"><polyline points="20,20 70,50 130,40 180,80 240,70" fill="none" stroke="currentColor" stroke-width="1"/><g fill="currentColor"><circle cx="20" cy="20" r="2"/><circle cx="70" cy="50" r="2"/><circle cx="130" cy="40" r="2"/><circle cx="180" cy="80" r="2"/><circle cx="240" cy="70" r="2"/></g></svg>
       <span class="lighthouse" aria-hidden="true"></span>
       <span class="ship s1" aria-hidden="true"></span><span class="ship s2" aria-hidden="true"></span>
       <div class="horizon" aria-hidden="true"></div>
@@ -43,7 +42,8 @@
     </div>
     <section class="wrap">
       <div class="section-title"><h2>最新日志</h2><a href="/blog/">查看全部 →</a></div>
-      <div class="empty">文章将在接入 Supabase（P4）与静态生成（P6）后出现。</div>
+      <div class="cards" data-latest></div>
+      <div class="empty" data-latest-empty>还没有已发布文章。</div>
     </section>
   </main>
   <div data-footer></div>

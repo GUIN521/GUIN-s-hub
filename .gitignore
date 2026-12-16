@@ -9,3 +9,6 @@ dist/
 my site/
 其他人的个人网站.doc
 generated/
+
+.tmp/
+supabase/.temp/

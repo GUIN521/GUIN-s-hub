@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="/src/styles/base.css" />
   <link rel="stylesheet" href="/src/styles/pages.css" />
 </head>
-<body>
+<body class="page-works">
   <div data-nav></div>  <main class="wrap">
     <div class="page-head"><h1>项目作品</h1><p class="sub">封面 / 技术栈 / 亮点 / 双入口</p></div>
     <div data-filter-scope>
@@ -22,16 +22,7 @@
         <input data-filter-search type="search" placeholder="关键词…" aria-label="搜索项目" />
       </div>
       <p class="filter-meta">共 <span data-count>0</span> 个项目</p>
-      <div class="cards">
-        <article class="card" data-item data-cat="web" data-tags="Vite Supabase SSG RLS">
-          <div class="work-cover">G</div>
-          <h3>本网站 · Guinsoo Personal Site</h3>
-          <p>原生 JS + Vite + SSG + Supabase 的个人展示与博客平台，含 RLS 权限与后台 CMS。</p>
-          <div class="work-tags"><span class="chip">Vite</span><span class="chip">Supabase</span><span class="chip">SSG</span><span class="chip">RLS</span></div>
-          <div class="work-links"><button class="btn" disabled>在线预览（P8）</button><button class="btn" disabled>源码（P8）</button></div>
-        </article>
-        <div class="grow-card">生长中 · 下一个项目在路上</div>
-      </div>
+      <div class="cards"><div data-works-grid style="display:contents"></div><div class="grow-card">生长中 · 下一个项目在路上</div></div>
       <div class="empty" data-filter-empty hidden>没有匹配的项目。</div>
     </div>
   </main>  <div data-footer></div>

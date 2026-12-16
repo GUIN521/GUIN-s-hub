@@ -8,7 +8,7 @@ function start(args) {
   child.stderr.on('data', (d) => { out += d; });
   return { child, getOut: () => out };
 }
-async function waitUp(url, ms = 30000) {
+async function waitUp(url, ms = 20000) {
   const t0 = Date.now();
   while (Date.now() - t0 < ms) {
     try { const r = await fetch(url); if (r.status === 200) return true; } catch { /* not up yet */ }
@@ -32,6 +32,7 @@ async function stop(s) {
   ]);
 }
 let all = true;
+console.log('[smoke] starting dev');
 const dev = start(['dev', '--port', '5173', '--strictPort']);
 if (await waitUp('http://localhost:5173/')) {
   all &= await check('dev front', 'http://localhost:5173/', 'Guinsoo');
@@ -48,6 +49,7 @@ if (await waitUp('http://localhost:5173/')) {
   all &= await check('dev tag shell', 'http://localhost:5173/blog/tag/', '标签');
 } else { all = false; console.log('FAIL dev did not boot:\n' + dev.getOut().slice(-800)); }
 await stop(dev);
+console.log('[smoke] starting preview');
 const pre = start(['preview', '--port', '4173', '--strictPort']);
 if (await waitUp('http://localhost:4173/')) {
   all &= await check('preview front', 'http://localhost:4173/', 'Guinsoo');
@@ -62,5 +64,6 @@ if (await waitUp('http://localhost:4173/')) {
   all &= await check('preview tag-page', 'http://localhost:4173/blog/category/notes/', '分类');
 } else { all = false; console.log('FAIL preview did not boot:\n' + pre.getOut().slice(-800)); }
 await stop(pre);
+console.log('[smoke] done');
 console.log(all ? 'SMOKE OK' : 'SMOKE FAILED');
 process.exit(all ? 0 : 1);

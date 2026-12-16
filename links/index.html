@@ -10,13 +10,19 @@
   <link rel="stylesheet" href="/src/styles/base.css" />
   <link rel="stylesheet" href="/src/styles/pages.css" />
 </head>
-<body>
+<body class="page-links">
+  <svg class="page-boats" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <path d="M160 180C390 70 730 390 1040 320" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 12"/>
+    <g transform="translate(160 180)"><path d="M-20 0H20L12 8H-12Z" fill="currentColor"/><path d="M0 0V-24" stroke="currentColor"/><circle cx="5" cy="-12" r="3" fill="var(--accent)"/></g>
+    <g transform="translate(1040 320)"><path d="M-20 0H20L12 8H-12Z" fill="currentColor"/><path d="M0 0V-24" stroke="currentColor"/><circle cx="5" cy="-12" r="3" fill="var(--accent)"/></g>
+  </svg>
   <div data-nav></div>  <main class="wrap">
     <div class="page-head"><h1>友链 · 海上的邻船</h1></div>
-    <div class="empty">这里还空着，欢迎交换友链。</div>
+    <div class="cards" data-friends></div>
+    <div class="empty" data-friends-empty>这里还空着，欢迎交换友链。</div>
     <div class="section-title"><h2>申请格式</h2></div>
     <div class="apply-box">
-      <p>站名 / 网址 / 头像 / 一句话简介，发送至首页圆形图标（邮箱或 GitHub）。</p>
+      <p data-apply>站名 / 网址 / 头像 / 一句话简介，发送至首页圆形图标（邮箱或 GitHub）。</p>
       <p><code>name: 你的站名<br>url: https://…<br>avatar: https://…<br>desc: 一句话简介</code></p>
     </div>
   </main>  <div data-footer></div>

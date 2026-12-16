@@ -18,7 +18,7 @@ export function renderChrome() {
   if (foot) {
     foot.className = 'footer';
     foot.innerHTML = '<div class="wrap footer-inner">' +
-      '<span>© <span data-year>2026</span> Guinsoo · 保留所有权利</span>' +
+      '<span data-copyright>© <span data-year>2026</span> Guinsoo · 保留所有权利</span>' +
       '<span data-beian hidden></span>' +
       '<span>动漫元素版权归原权利人所有 · 非商用 · 侵权请联系删除</span>' +
       '<span class="socials"><span class="social-dot" title="GitHub（P4 接入）">GH</span><span class="social-dot" title="邮箱（P4 接入）">@</span></span>' +
