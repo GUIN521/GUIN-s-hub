@@ -18,17 +18,16 @@
 .card h3 { margin: var(--space-2) 0 var(--space-1); font-size: 19px; }
 .card p { color: var(--text-sub); font-size: 14px; margin: 0; }
 .card .meta { color: var(--text-sub); font-size: 13px; margin-top: var(--space-2); }
-/* P6 scene layer: full-width sea + character art + moon/constellation/lighthouse/coords/ruler. */
+/* P6 scene layer: full-width sea + character art + moon/lighthouse/coords/ruler. */
 :root[data-theme='dark'] .only-light { display: none; }
 :root[data-theme='light'] .only-dark { display: none; }
 .scene { position: relative; width: 100%; min-height: 520px; overflow: hidden; }
 .scene .horizon { position: absolute; left: 0; right: 0; bottom: 120px; width: 100%; margin: 0; }
 .scene .sea { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 120px; }
-.eren { position: absolute; left: 40px; bottom: 120px; width: 340px; opacity: .95; }
-.eri { position: absolute; right: 0; top: 0; bottom: 0; height: 100%; width: auto; opacity: .95; mix-blend-mode: multiply; mask-image: linear-gradient(to right, transparent, #000 60px), linear-gradient(to bottom, #000 65%, transparent); mask-composite: intersect; -webkit-mask-image: linear-gradient(to right, transparent, #000 60px), linear-gradient(to bottom, #000 65%, transparent); -webkit-mask-composite: source-in; }
+.eren { position: absolute; left: clamp(0px, 2vw, 32px); bottom: 120px; height: min(80%, 720px); width: auto; opacity: .95; }
+.light-left-lines { position: absolute; left: clamp(40px, 6vw, 110px); bottom: 120px; height: min(82%, 740px); width: auto; opacity: .6; mix-blend-mode: multiply; mask-image: linear-gradient(to right, transparent, #000 50px, #000 calc(100% - 30px), transparent), linear-gradient(to bottom, #000 72%, transparent); mask-composite: intersect; -webkit-mask-image: linear-gradient(to right, transparent, #000 50px, #000 calc(100% - 30px), transparent), linear-gradient(to bottom, #000 72%, transparent); -webkit-mask-composite: source-in; }
 .moon { position: absolute; top: 20px; right: 120px; width: 40px; height: 40px; border-radius: 50%; background: #E6E8EB; box-shadow: 0 0 60px 30px rgba(230,232,235,.10); }
 .sun { position: absolute; top: 20px; right: 480px; width: 40px; height: 40px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 60px 30px color-mix(in srgb, var(--accent) 18%, transparent); }
-.constellation { position: absolute; top: 20px; left: 180px; width: 300px; height: 120px; color: var(--text); opacity: .35; }
 .lighthouse { position: absolute; right: 60px; bottom: 120px; width: 10px; height: 26px; background: var(--border); }
 .lighthouse::after { content: ''; position: absolute; top: -6px; left: 3px; width: 4px; height: 4px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px 4px color-mix(in srgb, var(--accent) 40%, transparent); }
 .ship { position: absolute; bottom: 118px; width: 4px; height: 4px; border-radius: 50%; background: var(--accent); opacity: .8; }
@@ -36,8 +35,9 @@
 .coords { position: absolute; left: 100px; bottom: 44px; font-family: var(--font-mono); font-size: 12px; color: var(--text-sub); }
 .ruler { position: absolute; left: 40px; bottom: 8px; display: flex; flex-direction: column; gap: 26px; font-family: var(--font-mono); font-size: 11px; color: var(--text-sub); }
 .ruler span::before { content: '— '; }
-@media (max-width: 767px) { .eren { width: 220px; left: 12px; } .constellation { display: none; } .coords { left: 12px; } .sun { right: 240px; } }
+@media (max-width: 1199px) { .eren { left: 0; height: min(74%, 660px); } }
+@media (max-width: 768px) { .eren { left: 0; height: 60%; } .coords { left: 12px; } .sun { right: 240px; } }
 /* First-screen scene: full viewport height so the whole scene is visible on entry. */
 .scene { height: calc(100vh - 64px); min-height: 600px; }
 .hero-overlay { position: absolute; top: clamp(24px, 6vh, 64px); left: 50%; transform: translateX(-50%); width: min(92%, 720px); margin: 0; padding: 0; z-index: 2; }
-@media (max-width: 767px) { .scene { min-height: 560px; } .eri { opacity: .5; } }
+@media (max-width: 768px) { .scene { min-height: 560px; } .light-left-lines { left: -30px; height: 62%; opacity: .25; } }

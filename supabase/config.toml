@@ -1,0 +1,10 @@
+project_id = "lzdbltaraogompheevbr"
+
+[functions]
+# JWT verified by platform; handlers additionally check admin_users.
+
+[functions.rebuild]
+verify_jwt = true
+
+[functions.build-status]
+verify_jwt = true

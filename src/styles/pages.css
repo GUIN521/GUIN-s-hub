@@ -2,6 +2,35 @@
 .page-head { padding: var(--space-6) 0 var(--space-3); }
 .page-head h1 { font-size: 36px; margin: 0; }
 .page-head .sub { color: var(--text-sub); margin: var(--space-1) 0 0; }
+/* Section scenery: same palette, different quiet stories. No third-party image requests. */
+body.page-about { background-image: radial-gradient(ellipse at 88% 4%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 42%), linear-gradient(180deg, var(--bg-top), var(--bg-mid) 55%, var(--bg-bot)); }
+body.page-works { background-image: radial-gradient(ellipse at 8% 22%, color-mix(in srgb, var(--link) 13%, transparent), transparent 44%), linear-gradient(180deg, var(--bg-top), var(--bg-mid) 55%, var(--bg-bot)); }
+body.page-blog { background-image: radial-gradient(ellipse at 92% 6%, color-mix(in srgb, var(--link) 11%, transparent), transparent 38%), radial-gradient(ellipse at 4% 80%, color-mix(in srgb, var(--accent) 6%, transparent), transparent 36%), linear-gradient(180deg, var(--bg-top), var(--bg-mid) 55%, var(--bg-bot)); }
+body.page-links { background-image: radial-gradient(ellipse at 12% 82%, color-mix(in srgb, var(--link) 15%, transparent), transparent 46%), radial-gradient(ellipse at 92% 18%, color-mix(in srgb, var(--link) 8%, transparent), transparent 40%), linear-gradient(180deg, var(--bg-top), var(--bg-mid) 55%, var(--bg-bot)); }
+body.page-about, body.page-works, body.page-blog, body.page-links { isolation: isolate; }
+body.page-about::before, body.page-works::before, body.page-blog::before, .page-boats { content: ''; position: fixed; inset: 64px 0 0; z-index: 0; pointer-events: none; }
+body.page-about main.wrap, body.page-works main.wrap, body.page-blog main.wrap, body.page-links main.wrap,
+body.page-about [data-footer], body.page-works [data-footer], body.page-blog [data-footer], body.page-links [data-footer] { position: relative; z-index: 1; }
+body.page-about::before { background-image: radial-gradient(circle at 76% 22%, color-mix(in srgb, var(--accent) 48%, transparent) 0 3px, transparent 4px), radial-gradient(circle at 88% 48%, color-mix(in srgb, var(--accent) 40%, transparent) 0 3px, transparent 4px), linear-gradient(151deg, transparent 0 61.8%, color-mix(in srgb, var(--link) 9%, transparent) 62%, transparent 62.2%); }
+.about-eri { display: none; }
+.about-light-lines { display: none; }
+:root[data-theme='light'] .about-light-lines { display: block; position: fixed; right: 0; bottom: 0; z-index: 0; height: calc(100vh - 64px); max-height: 960px; width: auto; opacity: .38; pointer-events: none; mask-image: linear-gradient(to right, transparent, #000 90px), linear-gradient(to bottom, #000 74%, transparent); mask-composite: intersect; -webkit-mask-image: linear-gradient(to right, transparent, #000 90px), linear-gradient(to bottom, #000 74%, transparent); -webkit-mask-composite: source-in; }
+@media (max-width: 1100px) { :root[data-theme='light'] .about-light-lines { right: -140px; opacity: .24; } }
+@media (max-width: 768px) { :root[data-theme='light'] .about-light-lines { display: none; } }
+:root[data-theme='dark'] .about-eri { display: block; position: fixed; right: -40px; bottom: 0; z-index: 0; height: calc(100vh - 64px); max-height: 960px; width: auto; opacity: .35; pointer-events: none; mask-image: linear-gradient(to right, transparent, #000 90px), linear-gradient(to bottom, #000 72%, transparent); mask-composite: intersect; -webkit-mask-image: linear-gradient(to right, transparent, #000 90px), linear-gradient(to bottom, #000 72%, transparent); -webkit-mask-composite: source-in; }
+.page-about main.wrap, .page-about [data-footer] { position: relative; z-index: 1; }
+@media (max-width: 1100px) { :root[data-theme='dark'] .about-eri { right: -160px; opacity: .22; } }
+@media (max-width: 768px) { :root[data-theme='dark'] .about-eri { display: none; } }
+body.page-works::before { background-repeat: no-repeat; }
+:root[data-theme='light'] body.page-works::before { background-image: url('/assets/works-light-lines.png'); background-position: right 4% bottom; background-size: auto 92%; opacity: .30; mask-image: linear-gradient(to right, transparent, #000 24%), linear-gradient(to bottom, #000 68%, transparent); mask-composite: intersect; -webkit-mask-image: linear-gradient(to right, transparent, #000 24%), linear-gradient(to bottom, #000 68%, transparent); -webkit-mask-composite: source-in; }
+:root[data-theme='dark'] body.page-works::before { background-image: url('/assets/blog-light.webp'); background-position: center; background-size: cover; opacity: .34; }
+:root[data-theme='dark'] body.page-works::after { content: ''; position: fixed; inset: 64px 0 0; z-index: 0; pointer-events: none; background-image: linear-gradient(90deg, var(--bg-top), transparent 18%, transparent 82%, var(--bg-top)), linear-gradient(to bottom, transparent 45%, var(--bg-bot)); }
+body.page-blog::before { background-position: center; background-size: cover; background-repeat: no-repeat; }
+body.page-blog::after { content: ''; position: fixed; inset: 64px 0 0; z-index: 0; pointer-events: none; background-image: linear-gradient(90deg, var(--bg-top), transparent 22%, transparent 78%, var(--bg-top)), linear-gradient(to bottom, transparent 42%, var(--bg-bot)); }
+:root[data-theme='light'] body.page-blog::before { background-image: url('/assets/works-dark-lines.png'); opacity: .28; }
+:root[data-theme='dark'] body.page-blog::before { background-image: url('/assets/blog-dark.webp'); opacity: .32; }
+.page-boats { width: 100%; height: calc(100% - 64px); color: var(--link); opacity: .22; }
+@media (max-width: 768px) { body.page-about::before, body.page-works::before, body.page-blog::before, .page-boats { display: none; } }
 /* Long-form reading: keep headings close to their content and code inside its box. */
 .prose { max-width: var(--read-width); font-size: 16px; line-height: 1.8; overflow-wrap: break-word; }
 .prose > :first-child { margin-top: 0; }

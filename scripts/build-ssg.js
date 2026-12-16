@@ -24,7 +24,7 @@ function head(title, desc, canonical, extra = '') {
     '<meta property="og:title" content="' + esc(title) + '"><meta property="og:description" content="' + esc(desc) + '"><meta property="og:url" content="' + canonical + '"><meta property="og:type" content="article">' +
     '<link rel="icon" type="image/svg+xml" href="/favicon.svg">' +
     '<script>(function(){try{var t=localStorage.getItem(\'guinsoo-theme\');if(t!==\'light\'&&t!==\'dark\')t=\'dark\';document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme=\'dark\';}})();</script>' +
-    '<link rel="stylesheet" href="/src/styles/tokens.css"><link rel="stylesheet" href="/src/styles/base.css"><link rel="stylesheet" href="/src/styles/pages.css"><link rel="stylesheet" href="/src/styles/article.css">' + extra + '</head><body><div data-nav></div>';
+    '<link rel="stylesheet" href="/src/styles/tokens.css"><link rel="stylesheet" href="/src/styles/base.css"><link rel="stylesheet" href="/src/styles/pages.css"><link rel="stylesheet" href="/src/styles/article.css">' + extra + '</head><body class="page-blog"><div data-nav></div>';
 }
 const tail = '<div data-footer></div><script type="module" src="/src/js/main.js"></script></body></html>';
 function postPage(p, catName, tagNames, prev, next) {
@@ -34,7 +34,7 @@ function postPage(p, catName, tagNames, prev, next) {
     '<main class="wrap"><div class="article-layout"><article>' +
     '<header class="article-head"><div class="article-meta"><span class="chip">' + esc(catName) + '</span><span>' + esc((p.published_at || '').slice(0, 10)) + '</span><span>约 ' + words + ' 字</span><span>预计 ' + minutes + ' 分钟</span></div><h1>' + esc(p.title) + '</h1></header>' +
     (p.cover_url ? '<img src="' + esc(p.cover_url) + '" alt="" style="max-width:100%;border-radius:12px">' : '') +
-    '<div class="article-body">' + html + '</div>' +
+    '<div class="article-body prose">' + html + '</div>' +
     '<div class="article-tags">' + tagNames.map((t) => '<span class="chip">#' + esc(t) + '</span>').join('') + '</div>' +
     '<nav class="article-nav"><span>' + (prev ? '<a href="/blog/' + prev.slug + '/">← ' + esc(prev.title) + '</a>' : '') + '</span><span>' + (next ? '<a href="/blog/' + next.slug + '/">' + esc(next.title) + ' →</a>' : '') + '</span></nav>' +
     '</article><aside class="toc"><h2>目录</h2>' + toc.map((t) => '<a class="toc-' + t.depth + '" href="#' + t.id + '">' + esc(t.text) + '</a>').join('') + '</aside></div></main>' +

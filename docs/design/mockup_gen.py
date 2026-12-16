@@ -5,6 +5,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
 
 OUT = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(OUT, 'assets')
+PUBLIC_ASSETS = os.path.join(OUT, '..', '..', 'public', 'assets')
 FD = os.path.join(os.environ.get('WINDIR', r'C:\Windows'), 'Fonts')
 _cache = {}
 def font(name, size):
@@ -43,12 +44,6 @@ def base(p, h=H):
         d.line([(0, y), (W, y)], fill=c)
     ov = Image.new('RGBA', (W, h), (0, 0, 0, 0))
     od = ImageDraw.Draw(ov)
-    if p['star']:
-        random.seed(7)
-        for _ in range(110):
-            x, y = random.randint(0, W), random.randint(0, 540)
-            a = random.randint(22, 70)
-            od.ellipse([x-1, y-1, x+1, y+1], fill=(242, 237, 228, a))
     gx, gy = p['glowpos']
     for r in range(160, 0, -4):
         a = int(10 * (1 - r / 160))
@@ -184,7 +179,7 @@ def wrap(d, text, f, maxw):
 
 def eren_lines():
     im = Image.open(os.path.join(ASSETS, 'eren-source.png')).convert('RGB').crop((740, 280, 1440, 960))
-    im = im.resize((340, 330), Image.LANCZOS)
+    im = im.resize((390, 379), Image.LANCZOS)
     out = Image.new('RGBA', im.size, (0, 0, 0, 0))
     src = im.load(); dst = out.load()
     for yy in range(im.height):
@@ -208,12 +203,6 @@ def home(p, name):
     od = ImageDraw.Draw(ov)
     for r in range(140, 0, -4):
         od.ellipse([mx - r, my - r, mx + r, my + r], fill=p['glow'] + (int(14 * (1 - r / 140)),))
-    if p['star']:
-        con = [(250, 120), (300, 150), (360, 140), (410, 180), (470, 170)]
-        for i in range(len(con) - 1):
-            od.line([con[i], con[i + 1]], fill=(242, 237, 228, 34), width=1)
-        for (px, py) in con:
-            od.ellipse([px - 2, py - 2, px + 2, py + 2], fill=(242, 237, 228, 110))
     od.ellipse([mx - 80, my + 6, mx + 80, my + 24], fill=(70, 74, 80, 60) if p['star'] else (255, 255, 255, 140))
     od.ellipse([mx - 50, my + 10, mx + 60, my + 22], fill=(80, 84, 90, 50) if p['star'] else (255, 255, 255, 110))
     img.paste(Image.alpha_composite(img.convert('RGBA'), ov).convert('RGB'))
@@ -242,15 +231,14 @@ def home(p, name):
     social(d, p, cx + 34, 512, '@')
     d = sea(img, d, p, 560, HH, mx)
     if p['star']:
-        ovw = Image.new('RGBA', (W, HH), (0, 0, 0, 0))
-        odw = ImageDraw.Draw(ovw)
-        odw.line([(180, 300), (300, 260), (430, 280), (560, 230)], fill=(242, 237, 228, 26), width=1)
-        odw.line([(620, 200), (760, 170), (900, 190)], fill=(242, 237, 228, 20), width=1)
-        img.paste(Image.alpha_composite(img.convert('RGBA'), ovw).convert('RGB'))
-        d = ImageDraw.Draw(img)
         er = eren_lines().transpose(Image.FLIP_LEFT_RIGHT)
-        img.paste(er, (40, 230), er)
+        er = er.resize((round(er.width * 540 / er.height), 540), Image.LANCZOS)
+        img.paste(er, (20, 20), er)
     else:
+        left = Image.open(os.path.join(PUBLIC_ASSETS, 'light-left-lines.png')).convert('RGBA')
+        left = left.resize((round(left.width * 560 / left.height), 560), Image.LANCZOS)
+        left.putalpha(left.getchannel('A').point(lambda v: int(v * .60)))
+        img.paste(left, (90, 0), left)
         d.rectangle([80, 735, 1360, 753], fill=(40, 42, 46))
         for x in range(88, 1352, 24):
             d.rectangle([x, 739, x + 10, 749], fill=p['bg_top'])
@@ -258,17 +246,6 @@ def home(p, name):
         for (bx0, by0, sx, sy) in [(612, 146, 1, 1), (828, 146, -1, 1), (612, 274, 1, -1), (828, 274, -1, -1)]:
             d.line([(bx0, by0), (bx0 + 14 * sx, by0)], fill=p['gold'], width=2)
             d.line([(bx0, by0), (bx0, by0 + 14 * sy)], fill=p['gold'], width=2)
-        eri = Image.open(os.path.join(ASSETS, 'eri-source.webp')).convert('RGB').resize((423, 630), Image.LANCZOS)
-        backdrop = img.crop((1017, 90, 1017 + eri.width, 90 + eri.height))
-        m = Image.new('L', eri.size, 235)
-        md = ImageDraw.Draw(m)
-        for i in range(40):
-            v = int(235 * i / 40)
-            md.rectangle([i, i, eri.width - 1 - i, eri.height - 1 - i], outline=v)
-        for j in range(120):
-            v = int(235 * j / 120)
-            md.line([(0, eri.height - 1 - j), (eri.width - 1, eri.height - 1 - j)], fill=v)
-        img.paste(ImageChops.multiply(eri, backdrop), (1017, 90), m)
     d.text((100, 646), 'N28°41′ E115°49′ ·', font=font('mono', 12), fill=p['sub'])
     d.text((100 + d.textlength('N28°41′ E115°49′ ·', font=font('mono', 12)) + 6, 646), '夜航日志', font=font('sans', 12), fill=p['sub'])
     d.text((80, 780), '最新日志', font=font('bold', 26), fill=p['text'])
