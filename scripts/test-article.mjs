@@ -22,5 +22,14 @@ t('minutes meta set', /预计 \d+ 分钟/.test(d.querySelector('[data-minutes]')
 t('tags rendered', d.querySelectorAll('[data-tags] .chip').length === 1);
 t('fixture note visible', d.querySelector('[data-fixture-note]').hidden === false);
 t('no xss global', dom.window.__xss === undefined);
+mountArticle({ meta: { title: 'XSS', category: 'C', tags: ['<img src=x onerror="window.__xss=1">'], date: '2026-12-14' }, md: '## <img src=x onerror="window.__xss=1">\n\nbody' }, createDOMPurify(dom.window));
+t('toc escapes heading html', d.querySelectorAll('[data-toc] img').length === 0 && d.querySelector('[data-toc] a').textContent.includes('<img'));
+t('tags escape html', d.querySelectorAll('[data-tags] img').length === 0);
+t('no xss global after toc/tag test', dom.window.__xss === undefined);
+const { safeUrl } = await import('../src/js/data.js');
+t('safeUrl blocks javascript:', safeUrl('javascript:alert(1)') === '');
+t('safeUrl blocks protocol-relative //', safeUrl('//evil.com') === '');
+t('safeUrl blocks mailto unless allowed', safeUrl('mailto:a@b.com') === '' && safeUrl('mailto:a@b.com', true) === 'mailto:a@b.com');
+t('safeUrl allows https and relative', safeUrl('https://losseaist.cn') === 'https://losseaist.cn' && safeUrl('/assets/a.png') === '/assets/a.png');
 console.log(ok ? 'ARTICLE DOM TEST OK' : 'ARTICLE DOM TEST FAILED');
 process.exit(ok ? 0 : 1);

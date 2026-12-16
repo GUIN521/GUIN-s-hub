@@ -1,12 +1,14 @@
 // P8: wire front pages to real DB content (settings/profile/posts/experiences/skills/projects/friends).
 import DOMPurify from 'dompurify';
 import { createRenderer } from './markdown.js';
-import { esc, getSettings, getProfile, getPostsIndex, getTable } from './data.js';
+import { esc, safeUrl, getSettings, getProfile, getPostsIndex, getTable } from './data.js';
 const render = createRenderer(DOMPurify);
 function socialHtml(socials) {
   return (socials || []).filter((s) => s.url).map((s) => {
     const label = s.kind === 'github' ? 'GH' : s.kind === 'email' ? '@' : esc(s.kind || 'link');
-    const href = s.kind === 'email' ? 'mailto:' + s.url : s.url;
+    const rawHref = s.kind === 'email' && !String(s.url).startsWith('mailto:') ? 'mailto:' + s.url : s.url;
+    const href = safeUrl(rawHref, true);
+    if (!href) return '';
     return '<a class="social-dot" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer" title="' + esc(s.kind || '') + '">' + label + '</a>';
   }).join('');
 }
@@ -15,7 +17,9 @@ export async function initFront() {
   document.querySelectorAll('.socials').forEach((el) => { const h = socialHtml(settings.socials); if (h) el.innerHTML = h; });
   const cr = document.querySelector('[data-copyright]'); if (cr && settings.copyright) cr.textContent = settings.copyright;
   const be = document.querySelector('[data-beian]'); if (be) { be.textContent = settings.beian || ''; be.hidden = !settings.beian; }
-  const av = document.querySelector('[data-avatar]'); if (av && profile && profile.avatar_url) av.innerHTML = '<img src="' + esc(profile.avatar_url) + '" alt="avatar" style="width:100%;height:100%;border-radius:50%;object-fit:cover">';
+  const av = document.querySelector('[data-avatar]');
+  const avUrl = profile && safeUrl(profile.avatar_url);
+  if (av && avUrl) av.innerHTML = '<img src="' + esc(avUrl) + '" alt="avatar" style="width:100%;height:100%;border-radius:50%;object-fit:cover">';
   const nm = document.querySelector('[data-name]'); if (nm && profile && profile.display_name) nm.textContent = profile.display_name;
   const sl = document.querySelector('[data-slogan]'); if (sl && profile && profile.slogan) sl.textContent = profile.slogan;
   const latest = document.querySelector('[data-latest]');
@@ -41,12 +45,19 @@ export async function initFront() {
   const wg = document.querySelector('[data-works-grid]');
   if (wg) {
     const projects = await getTable('projects', 'sort');
-    wg.innerHTML = projects.filter((p) => p.status === 'published').map((p) => '<article class="card" data-item data-cat="' + esc(p.slug) + '" data-tags="' + esc((p.tech_tags || []).join(' ')) + '"><div class="work-cover">' + esc((p.title || 'G')[0]) + '</div><h3>' + esc(p.title) + '</h3><p>' + esc(p.summary) + '</p><div class="work-tags">' + (p.tech_tags || []).map((t) => '<span class="chip">' + esc(t) + '</span>').join('') + '</div><div class="work-links">' + (p.demo_url ? '<a class="btn" href="' + esc(p.demo_url) + '" target="_blank" rel="noopener noreferrer">在线预览</a>' : '') + (p.source_url ? '<a class="btn" href="' + esc(p.source_url) + '" target="_blank" rel="noopener noreferrer">源码</a>' : '') + '</div></article>').join('');
+    wg.innerHTML = projects.filter((p) => p.status === 'published').map((p) => {
+      const demo = safeUrl(p.demo_url);
+      const src = safeUrl(p.source_url);
+      return '<article class="card" data-item data-cat="' + esc(p.slug) + '" data-tags="' + esc((p.tech_tags || []).join(' ')) + '"><div class="work-cover">' + esc((p.title || 'G')[0]) + '</div><h3>' + esc(p.title) + '</h3><p>' + esc(p.summary) + '</p><div class="work-tags">' + (p.tech_tags || []).map((t) => '<span class="chip">' + esc(t) + '</span>').join('') + '</div><div class="work-links">' + (demo ? '<a class="btn" href="' + esc(demo) + '" target="_blank" rel="noopener noreferrer">在线预览</a>' : '') + (src ? '<a class="btn" href="' + esc(src) + '" target="_blank" rel="noopener noreferrer">源码</a>' : '') + '</div></article>';
+    }).join('');
   }
   const fr = document.querySelector('[data-friends]');
   if (fr) {
     const friends = await getTable('friends', 'sort');
-    fr.innerHTML = friends.filter((f) => f.is_visible).map((f) => '<article class="card"><h3>' + esc(f.name) + '</h3><p>' + esc(f.description) + '</p><div class="work-links"><a class="btn" href="' + esc(f.url) + '" target="_blank" rel="noopener noreferrer">去串门 →</a></div></article>').join('');
+    fr.innerHTML = friends.filter((f) => f.is_visible).map((f) => {
+      const furl = safeUrl(f.url);
+      return '<article class="card"><h3>' + esc(f.name) + '</h3><p>' + esc(f.description) + '</p><div class="work-links">' + (furl ? '<a class="btn" href="' + esc(furl) + '" target="_blank" rel="noopener noreferrer">去串门 →</a>' : '') + '</div></article>';
+    }).join('');
     const fe = document.querySelector('[data-friends-empty]'); if (fe) fe.hidden = friends.some((f) => f.is_visible);
     const ap = document.querySelector('[data-apply]'); if (ap && settings.friend_apply) ap.textContent = settings.friend_apply;
   }

@@ -1,5 +1,6 @@
 // Mount a rendered article: body, TOC scrollspy, code copy, external-link safety, meta stats.
 import { createRenderer } from './markdown.js';
+import { esc } from './data.js';
 export function mountArticle({ meta, md }, purify) {
   const render = createRenderer(purify);
   const { html, toc, words, minutes } = render(md);
@@ -20,7 +21,7 @@ export function mountArticle({ meta, md }, purify) {
   }
   const tocEl = document.querySelector('[data-toc]');
   if (tocEl) {
-    tocEl.innerHTML = '<h2>目录</h2>' + toc.map((t) => '<a class="toc-' + t.depth + '" href="#' + t.id + '">' + t.text + '</a>').join('');
+    tocEl.innerHTML = '<h2>目录</h2>' + toc.map((t) => '<a class="toc-' + Number(t.depth) + '" href="#' + esc(t.id) + '">' + esc(t.text) + '</a>').join('');
     const links = Array.from(tocEl.querySelectorAll('a'));
     const heads = toc.map((t) => document.getElementById(t.id)).filter(Boolean);
     const spy = () => {
@@ -38,7 +39,7 @@ export function mountArticle({ meta, md }, purify) {
   set('[data-words]', '约 ' + words + ' 字');
   set('[data-minutes]', '预计 ' + minutes + ' 分钟');
   const tags = document.querySelector('[data-tags]');
-  if (tags) tags.innerHTML = (meta.tags || []).map((t) => '<span class="chip">#' + t + '</span>').join('');
+  if (tags) tags.innerHTML = (meta.tags || []).map((t) => '<span class="chip">#' + esc(t) + '</span>').join('');
   const fixture = document.querySelector('[data-fixture-note]');
   if (fixture) fixture.hidden = !meta.fixture;
 }

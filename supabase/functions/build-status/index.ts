@@ -9,6 +9,7 @@ Deno.serve(async (req) => {
   const { data: isAdmin, error: ie } = await user.rpc('is_admin');
   if (ie || !isAdmin) return json({ error: 'not admin' }, 403);
   const owner = Deno.env.get('GH_OWNER'), repo = Deno.env.get('GH_REPO'), pat = Deno.env.get('GH_PAT');
+  if (!owner || !repo || !pat) return json({ error: 'missing github config' }, 500);
   const r = await fetch('https://api.github.com/repos/' + owner + '/' + repo + '/actions/workflows/deploy.yml/runs?per_page=1', { headers: { Authorization: 'Bearer ' + pat, Accept: 'application/vnd.github+json', 'User-Agent': 'guinsoo-rebuild' } });
   const j = await r.json();
   const run = j.workflow_runs && j.workflow_runs[0];

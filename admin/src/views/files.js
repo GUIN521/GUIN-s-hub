@@ -13,7 +13,7 @@ export async function renderFiles(out) {
       '<label class="field"><span>上传（jpg/png/webp，≤' + (LIMIT[bucket] / 1048576) + 'MB）</span><input type="file" data-file accept="image/jpeg,image/png,image/webp"></label>' +
       '<button class="btn" data-upload>上传</button>' +
       '<table class="table"><tr><th>文件</th><th>公开 URL</th><th>操作</th></tr>' +
-      r.data.map((o) => '<tr><td>' + esc(o.name) + '</td><td><a href="' + supabase.storage.from(bucket).getPublicUrl(o.name).data.publicUrl + '" target="_blank" rel="noopener noreferrer">链接</a></td><td><button class="btn danger" data-del="' + esc(o.name) + '">删除</button></td></tr>').join('') +
+      r.data.map((o) => '<tr><td>' + esc(o.name) + '</td><td><a href="' + esc(supabase.storage.from(bucket).getPublicUrl(o.name).data.publicUrl) + '" target="_blank" rel="noopener noreferrer">链接</a></td><td><button class="btn danger" data-del="' + esc(o.name) + '">删除</button></td></tr>').join('') +
       '</table></section>';
     out.querySelector('[data-bucket]').addEventListener('change', (e) => { bucket = e.target.value; draw(); });
     out.querySelector('[data-upload]').addEventListener('click', async () => {

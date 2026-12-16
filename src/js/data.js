@@ -1,7 +1,18 @@
 // P8: front-end data access (anon, RLS-gated) + static posts index.
 let _sup = null;
 async function sb() { if (!_sup) _sup = (await import('./supabase.js')).supabase; return _sup; }
-export const esc = (s) => String(s ?? '').split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;').split('"').join('&quot;');
+export const esc = (s) => String(s ?? '').split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;').split('"').join('&quot;').split("'").join('&#39;');
+export function safeUrl(u, allowMailto = false) {
+  const s = String(u ?? '').trim();
+  if (!s) return '';
+  if (s.startsWith('/') && !s.startsWith('//')) return s;
+  try {
+    const p = new URL(s);
+    if (p.protocol === 'https:' || p.protocol === 'http:') return s;
+    if (allowMailto && p.protocol === 'mailto:') return s;
+  } catch { /* invalid URL */ }
+  return '';
+}
 export async function getSettings() {
   const supabase = await sb(); if (!supabase) return {};
   const { data } = await supabase.from('site_settings').select('key,value');
