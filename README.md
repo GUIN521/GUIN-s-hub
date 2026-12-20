@@ -25,7 +25,7 @@ npm run preview              # http://localhost:4173 预览打包结果
 
 - `index.html`、`about/`、`works/`、`blog/`、`links/`：前台页面
 - `src/`：前台共用的脚本和样式
-- `admin/`：后台管理界面（`/admin/`）
+- `admin/`：后台管理界面（线上地址不公开，只有站长知道；本地开发时是 `/admin/`）
 - `public/`：静态资源（头像、背景图、安全响应头配置）
 - `scripts/build-ssg.js`：构建时生成博客静态页
 - `supabase/`：数据库表结构、权限规则和部署说明

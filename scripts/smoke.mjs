@@ -32,6 +32,8 @@ async function stop(s) {
   ]);
 }
 let all = true;
+// The admin source lives at admin/ (dev URL); production builds emit it under ADMIN_BASE (see vite.config.js).
+const ADMIN_BASE = (process.env.ADMIN_BASE || 'sea').replace(/^\/+|\/+$/g, '');
 console.log('[smoke] starting dev');
 const dev = start(['dev', '--port', '5173', '--strictPort']);
 if (await waitUp('http://localhost:5173/')) {
@@ -53,7 +55,7 @@ console.log('[smoke] starting preview');
 const pre = start(['preview', '--port', '4173', '--strictPort']);
 if (await waitUp('http://localhost:4173/')) {
   all &= await check('preview front', 'http://localhost:4173/', 'Guinsoo');
-  all &= await check('preview admin', 'http://localhost:4173/admin/', 'Guinsoo 后台');
+  all &= await check('preview admin (relocated)', 'http://localhost:4173/' + ADMIN_BASE + '/', 'Guinsoo 后台');
   all &= await check('preview about', 'http://localhost:4173/about/', '关于我');
   all &= await check('preview works', 'http://localhost:4173/works/', '项目作品');
   all &= await check('preview blog', 'http://localhost:4173/blog/', '博客');

@@ -45,12 +45,19 @@ export async function initFront() {
   }
   const wg = document.querySelector('[data-works-grid]');
   if (wg) {
-    const projects = await getTable('projects', 'sort');
-    wg.innerHTML = projects.filter((p) => p.status === 'published').map((p) => {
+    const projects = (await getTable('projects', 'sort')).filter((p) => p.status === 'published');
+    wg.innerHTML = projects.map((p) => {
       const demo = safeUrl(p.demo_url);
       const src = safeUrl(p.source_url);
       return '<article class="card" data-item data-cat="' + esc(p.slug) + '" data-tags="' + esc((p.tech_tags || []).join(' ')) + '"><div class="work-cover">' + esc((p.title || 'G')[0]) + '</div><h3>' + esc(p.title) + '</h3><p>' + esc(p.summary) + '</p><div class="work-tags">' + (p.tech_tags || []).map((t) => '<span class="chip">' + esc(t) + '</span>').join('') + '</div><div class="work-links">' + (demo ? '<a class="btn" href="' + esc(demo) + '" target="_blank" rel="noopener noreferrer">在线预览</a>' : '') + (src ? '<a class="btn" href="' + esc(src) + '" target="_blank" rel="noopener noreferrer">源码</a>' : '') + '</div></article>';
     }).join('');
+    // Filter chips: one per technology actually used by the published projects (most used first), so every chip has matches.
+    const used = new Map();
+    projects.forEach((p) => (p.tech_tags || []).forEach((t) => used.set(t, (used.get(t) || 0) + 1)));
+    const chipBox = document.querySelector('[data-tech-chips]');
+    if (chipBox) chipBox.innerHTML = [...used.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 8).map(([t]) => '<button class="chip" data-filter-tag="' + esc(t) + '">' + esc(t) + '</button>').join('');
+    const scope = wg.closest('[data-filter-scope]');
+    if (scope) scope.dispatchEvent(new Event('filter:refresh'));
   }
   const fr = document.querySelector('[data-friends]');
   if (fr) {

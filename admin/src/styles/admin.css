@@ -5,8 +5,7 @@
 .side a:hover { color: var(--text); text-decoration: none; background: var(--surface); }
 .side a.active { color: var(--accent); background: var(--surface); }
 .main { min-width: 0; padding: var(--space-3); }
-.topbar { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-3); }
-.topbar .btn { margin-left: auto; }
+.topbar { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2); margin-bottom: var(--space-3); }
 .muted { color: var(--text-sub); }
 .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: var(--space-3); }
 .panel h2 { margin-top: 0; }
@@ -41,3 +40,14 @@
 .editor-preview { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px; overflow-y: auto; max-height: 480px; }
 .editor-actions { margin-top: var(--space-2); display: flex; gap: var(--space-1); flex-wrap: wrap; }
 @media (max-width: 767px) { .editor-split { grid-template-columns: 1fr; } }
+/* Plain-language forms: one-line intro, hint under each field, required mark, responsive form grid, overview checklist */
+.intro { margin: 0 0 var(--space-3); }
+.hint { display: block; font-size: 12px; line-height: 1.6; color: var(--text-sub); margin-top: 4px; }
+.req { color: var(--err); font-size: 12px; font-weight: 400; margin-left: 4px; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 0 var(--space-3); align-items: start; }
+.form-grid .wide, .form-actions { grid-column: 1 / -1; }
+.form-actions { margin: var(--space-2) 0; }
+.field textarea.plain { font-family: inherit; }
+.steps { padding-left: 20px; line-height: 2; margin: 0; }
+.filter-bar { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; margin: var(--space-3) 0; }
+.filter-bar input { min-width: 200px; }

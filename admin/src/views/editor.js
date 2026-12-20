@@ -1,8 +1,9 @@
-// P6 Markdown editor: split live preview (DOMPurify), toolbar, image upload, meta, draft/publish/unpublish.
+// Markdown editor: split live preview (DOMPurify), toolbar, image upload, meta fields with hints, draft/publish/unpublish.
 import { supabase } from '../../../src/js/supabase.js';
 import DOMPurify from 'dompurify';
 import { createRenderer } from '../../../src/js/markdown.js';
 import { esc, toast } from '../crud.js';
+import { fld, POST_STATUS, label } from '../labels.js';
 const render = createRenderer(DOMPurify);
 export async function renderEditor(out, id) {
   const [cats, tags, post, pt] = await Promise.all([
@@ -16,23 +17,24 @@ export async function renderEditor(out, id) {
   let selTags = (pt.data || []).map((r) => r.tag_id);
   let pid = id;
   const draw = () => {
-    out.innerHTML = '<section class="panel"><h2>' + (pid ? '编辑文章' : '新建文章') + ' <span class="chip">' + esc(m.status) + '</span></h2>' +
+    out.innerHTML = '<section class="panel"><h2>' + (pid ? '编辑文章' : '写新文章') + ' <span class="chip">' + esc(label(POST_STATUS, m.status)) + '</span></h2>' +
       '<form data-meta class="editor-meta">' +
-      '<label class="field"><span>标题</span><input name="title" value="' + esc(m.title) + '" required></label>' +
-      '<label class="field"><span>slug（唯一）</span><input name="slug" value="' + esc(m.slug) + '" required></label>' +
-      '<label class="field"><span>摘要</span><input name="excerpt" value="' + esc(m.excerpt) + '"></label>' +
-      '<label class="field"><span>分类</span><select name="category_id"><option value="">（无）</option>' + cats.data.map((c) => '<option value="' + c.id + '"' + (m.category_id === c.id ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('') + '</select></label>' +
-      '<label class="field"><span>标签（多选）</span><select name="tags" multiple size="4">' + tags.data.map((t) => '<option value="' + t.id + '"' + (selTags.includes(t.id) ? ' selected' : '') + '>' + esc(t.name) + '</option>').join('') + '</select></label>' +
-      '<label class="field"><span>封面 URL</span><input name="cover_url" value="' + esc(m.cover_url || '') + '"></label>' +
-      '<label class="field"><span>发布时间</span><input name="published_at" type="datetime-local" value="' + esc(m.published_at ? String(m.published_at).slice(0, 16) : '') + '"></label>' +
-      '<label class="field"><span>置顶</span><input type="checkbox" name="is_pinned"' + (m.is_pinned ? ' checked' : '') + ' style="width:auto"></label>' +
+      fld('标题', '<input name="title" value="' + esc(m.title) + '" required placeholder="文章的题目">', '显示在文章页最上方和博客列表里。') +
+      fld('网址别名', '<input name="slug" value="' + esc(m.slug) + '" required placeholder="my-first-post">', '文章链接里 /blog/ 后面的一段。只用英文、数字和连字符，每篇文章都不能重复。') +
+      fld('摘要', '<input name="excerpt" value="' + esc(m.excerpt) + '" placeholder="一两句话概括这篇文章">', '显示在博客列表的文章卡片上。') +
+      fld('分类', '<select name="category_id"><option value="">（不选）</option>' + (cats.data || []).map((c) => '<option value="' + c.id + '"' + (m.category_id === c.id ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('') + '</select>', '决定文章出现在哪个分类页。分类在「分类与标签」里管理。') +
+      fld('标签', '<select name="tags" multiple size="4">' + (tags.data || []).map((t) => '<option value="' + t.id + '"' + (selTags.includes(t.id) ? ' selected' : '') + '>' + esc(t.name) + '</option>').join('') + '</select>', '可以多选，按住 Ctrl 再点选。显示在文章末尾。') +
+      fld('封面图片地址', '<input name="cover_url" value="' + esc(m.cover_url || '') + '" placeholder="https://…（可留空）">', '可选。填图片链接，会显示在正文上方。') +
+      fld('发布时间', '<input name="published_at" type="datetime-local" value="' + esc(m.published_at ? String(m.published_at).slice(0, 16) : '') + '">', '决定文章在列表里的先后，越新越靠前。不填就按点「发布」的那一刻算。') +
+      fld('置顶', '<input type="checkbox" name="is_pinned"' + (m.is_pinned ? ' checked' : '') + ' style="width:auto">', '勾选后这篇文章排在博客列表最前面。') +
       '</form>' +
       '<div class="editor-toolbar">' +
       [['**', '粗体'], ['*', '斜体'], ['## ', '标题'], ['- ', '列表'], ['> ', '引用'], ['`', '行内代码'], ['[链接](url)', '链接'], ['| a | b |\n|---|---|\n| 1 | 2 |', '表格']].map(([sn, lb]) => '<button class="btn" type="button" data-sn="' + esc(sn) + '">' + lb + '</button>').join('') +
       '<button class="btn" type="button" data-img>插入图片</button><input type="file" data-imgfile accept="image/jpeg,image/png,image/webp" hidden>' +
       '</div>' +
-      '<div class="editor-split"><textarea data-md rows="20" placeholder="Markdown…">' + esc(m.content_md) + '</textarea><div class="editor-preview article-body" data-preview></div></div>' +
-      '<div class="editor-actions"><button class="btn" data-draft>存草稿</button> <button class="btn" data-publish>发布</button> <button class="btn danger" data-unpublish>下架</button> <a class="btn" href="#/posts">返回列表</a></div>' +
+      '<div class="editor-split"><textarea data-md rows="20" placeholder="在这里用 Markdown 写正文，右边会实时显示效果……">' + esc(m.content_md) + '</textarea><div class="editor-preview article-body" data-preview></div></div>' +
+      '<div class="editor-actions"><button class="btn" data-draft>存草稿</button> <button class="btn" data-publish>发布</button> <button class="btn danger" data-unpublish>下架</button> <a class="btn" href="#/posts">返回文章列表</a></div>' +
+      '<p class="hint">存草稿：只有后台能看到。发布：文章出现在网站上，网站自动更新。下架：文章从网站上撤下，内容保留，以后可以再发布。工具栏的「插入图片」会先上传图片，再帮你把图片写进正文。</p>' +
       '</section>';
     const ta = out.querySelector('[data-md]');
     const pv = out.querySelector('[data-preview]');
@@ -72,9 +74,9 @@ export async function renderEditor(out, id) {
       if (selTags.length) await supabase.from('post_tags').insert(selTags.map((t) => ({ post_id: pid, tag_id: t })));
       if (status === 'published' || status === 'unpublished') {
         const { error: fnErr } = await supabase.functions.invoke('rebuild', { body: { trigger: status } });
-        if (fnErr) toast('已保存但触发重建失败：' + fnErr.message, 'err');
+        if (fnErr) toast('已保存，但网站更新没有触发成功：' + fnErr.message, 'err');
       }
-      toast(status === 'published' ? '已发布，已触发重建' : status === 'unpublished' ? '已下架，已触发重建' : '草稿已保存', 'ok');
+      toast(status === 'published' ? '已发布，网站正在更新' : status === 'unpublished' ? '已下架，网站正在更新' : '草稿已保存', 'ok');
       draw();
     };
     out.querySelector('[data-draft]').addEventListener('click', () => save('draft'));

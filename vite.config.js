@@ -4,6 +4,8 @@ import { readFileSync, existsSync } from 'node:fs';
 
 // SSG-generated pages (generated/manifest.json) join the multi-page build. blog/_dev/ is a dev-only fixture and is not built.
 const generated = existsSync('generated/manifest.json') ? JSON.parse(readFileSync('generated/manifest.json', 'utf8')) : [];
+// In production the admin panel is served from ADMIN_BASE instead of the obvious /admin/ (dev keeps /admin/).
+const ADMIN_BASE = (process.env.ADMIN_BASE || 'sea').replace(/^\/+|\/+$/g, '');
 export default defineConfig({
   publicDir: 'public',
   plugins: [
@@ -18,6 +20,13 @@ export default defineConfig({
             bundle[nk] = v;
             delete bundle[k];
           }
+        }
+        const admin = bundle['admin/index.html'];
+        if (admin) {
+          const nk = ADMIN_BASE + '/index.html';
+          admin.fileName = nk;
+          bundle[nk] = admin;
+          delete bundle['admin/index.html'];
         }
       },
     },

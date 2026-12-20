@@ -1,12 +1,11 @@
 // Pure client-side instant filtering (category / tag / keyword) for static lists.
+// Chips may be added after page load (e.g. technology chips rendered from database content), so clicks are delegated.
 export function initFilters() {
   document.querySelectorAll('[data-filter-scope]').forEach((scope) => {
-    const items = Array.from(scope.querySelectorAll('[data-item]'));
-    const chips = Array.from(scope.querySelectorAll('[data-filter-cat],[data-filter-tag]'));
-    const search = scope.querySelector('[data-filter-search]');
-    const count = scope.querySelector('[data-count]');
+    const chips = () => Array.from(scope.querySelectorAll('[data-filter-cat],[data-filter-tag]'));
     let cat = '', tag = '', q = '';
     const apply = () => {
+      const items = Array.from(scope.querySelectorAll('[data-item]'));
       let n = 0;
       items.forEach((it) => {
         const okCat = !cat || (it.dataset.cat || '') === cat;
@@ -16,20 +15,31 @@ export function initFilters() {
         it.hidden = !show;
         if (show) n++;
       });
+      const count = scope.querySelector('[data-count]');
       if (count) count.textContent = String(n);
       const empty = scope.querySelector('[data-filter-empty]');
-      if (empty) empty.hidden = n !== 0;
+      if (empty) empty.hidden = n !== 0 || !items.length;
     };
-    chips.forEach((c) => c.addEventListener('click', () => {
+    // Reflect the current filters on the chips: "全部" (empty category) is on when nothing is selected.
+    const sync = () => chips().forEach((o) => {
+      const isCat = o.hasAttribute('data-filter-cat');
+      const v = isCat ? o.dataset.filterCat : o.dataset.filterTag;
+      o.classList.toggle('on', isCat && !v ? !cat && !tag : !!v && (isCat ? cat : tag) === v);
+    });
+    scope.addEventListener('click', (e) => {
+      const c = e.target.closest('[data-filter-cat],[data-filter-tag]');
+      if (!c) return;
       const isCat = c.hasAttribute('data-filter-cat');
       const val = isCat ? c.dataset.filterCat : c.dataset.filterTag;
-      const active = c.classList.contains('on');
-      chips.forEach((o) => { if ((isCat ? o.hasAttribute('data-filter-cat') : o.hasAttribute('data-filter-tag'))) o.classList.remove('on'); });
-      if (isCat) cat = active ? '' : val; else tag = active ? '' : val;
-      if (!active) c.classList.add('on');
-      apply();
-    }));
+      if (isCat && !val) { cat = ''; tag = ''; q = ''; if (search) search.value = ''; }
+      else if (isCat) cat = cat === val ? '' : val;
+      else tag = tag === val ? '' : val;
+      sync(); apply();
+    });
+    const search = scope.querySelector('[data-filter-search]');
     if (search) search.addEventListener('input', () => { q = search.value.trim().toLowerCase(); apply(); });
-    apply();
+    // The list is rendered asynchronously (database content); re-count once it arrives.
+    scope.addEventListener('filter:refresh', () => { sync(); apply(); });
+    sync(); apply();
   });
 }
