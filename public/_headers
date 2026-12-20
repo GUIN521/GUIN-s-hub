@@ -1,12 +1,15 @@
 # Cloudflare Pages security + cache headers
 # HTML no-store so publish/unpublish reflects immediately (SSG + CMS); assets immutable.
+# CSP: scripts only from this origin plus the inline theme pre-paint snippet (hash = sha256 of the exact
+# script body, identical in every *.html head and in scripts/build-ssg.js). If that snippet changes, run
+# `node scripts/csp-hash.mjs --write` to refresh the hash below.
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Strict-Transport-Security: max-age=31536000; includeSubDomains
-  Content-Security-Policy: object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-a/eKBG5QQVGt6V2GBz8Zjf2B6o4ynRzEu/Nnw6UVqFE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://*.supabase.co; object-src 'none'; frame-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'
   Cache-Control: no-store
 /assets/*
   Cache-Control: public, max-age=31536000, immutable

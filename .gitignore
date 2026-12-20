@@ -12,3 +12,5 @@ generated/
 
 .tmp/
 supabase/.temp/
+# internal process notes (requirements / design spec / test report / mockups) stay local
+docs/

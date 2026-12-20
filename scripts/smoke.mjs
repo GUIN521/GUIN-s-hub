@@ -59,7 +59,9 @@ if (await waitUp('http://localhost:4173/')) {
   all &= await check('preview blog', 'http://localhost:4173/blog/', '博客');
   all &= await check('preview links', 'http://localhost:4173/links/', '友链');
   all &= await check('preview 404', 'http://localhost:4173/404.html', '这里到不了海的那边');
-  all &= await check('preview article template', 'http://localhost:4173/blog/_dev/', '目录');
+  // vite preview falls back to index.html (200) for unknown paths, so assert on content instead of status.
+  const fdv = await (await fetch('http://localhost:4173/blog/_dev/')).text();
+  const noDev = !fdv.includes('文章模板自检'); console.log((noDev ? 'PASS' : 'FAIL') + ' preview dev fixture NOT deployed'); all &= noDev;
   all &= await check('preview category', 'http://localhost:4173/blog/category/security/', '分类');
   all &= await check('preview tag-page', 'http://localhost:4173/blog/category/notes/', '分类');
 } else { all = false; console.log('FAIL preview did not boot:\n' + pre.getOut().slice(-800)); }

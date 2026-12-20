@@ -13,7 +13,7 @@ function shell() {
     <div class="admin-layout">
       <aside class="side"><span class="brand">Guinsoo 后台</span><nav>${MENU.map(([k, label]) => `<a href="#/${k}" data-k="${k}">${label}</a>`).join('')}</nav></aside>
       <div class="main">
-        <header class="topbar"><span class="muted">构建状态：P6 接入</span><button class="theme-toggle" aria-label="切换主题"><span class="knob"></span></button><button class="btn" data-signout>退出登录</button><a class="btn" href="/">返回前台</a></header>
+        <header class="topbar"><button class="theme-toggle" aria-label="切换主题"><span class="knob"></span></button><button class="btn" data-signout>退出登录</button><a class="btn" href="/">返回前台</a></header>
         <div data-route-outlet></div>
       </div>
     </div>`;

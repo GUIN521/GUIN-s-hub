@@ -2,7 +2,7 @@ import { defineConfig } from 'vite';
 import { resolve } from 'node:path';
 import { readFileSync, existsSync } from 'node:fs';
 
-// P6: SSG-generated pages (generated/manifest.json) join the multi-page build.
+// SSG-generated pages (generated/manifest.json) join the multi-page build. blog/_dev/ is a dev-only fixture and is not built.
 const generated = existsSync('generated/manifest.json') ? JSON.parse(readFileSync('generated/manifest.json', 'utf8')) : [];
 export default defineConfig({
   publicDir: 'public',
@@ -32,7 +32,6 @@ export default defineConfig({
         works: resolve(process.cwd(), 'works/index.html'),
         links: resolve(process.cwd(), 'links/index.html'),
         nf: resolve(process.cwd(), '404.html'),
-        devpost: resolve(process.cwd(), 'blog/_dev/index.html'),
         admin: resolve(process.cwd(), 'admin/index.html'),
         ...Object.fromEntries(generated.map((rel, i) => ['g' + i, resolve(process.cwd(), 'generated', rel)])),
       },

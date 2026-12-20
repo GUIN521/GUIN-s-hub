@@ -2,14 +2,15 @@
 import DOMPurify from 'dompurify';
 import { createRenderer } from './markdown.js';
 import { esc, safeUrl, getSettings, getProfile, getPostsIndex, getTable } from './data.js';
+import { iconFor } from './icons.js';
 const render = createRenderer(DOMPurify);
+// Email entries are never rendered (no contact button on the site); any other kind without an icon shows its name.
 function socialHtml(socials) {
-  return (socials || []).filter((s) => s.url).map((s) => {
-    const label = s.kind === 'github' ? 'GH' : s.kind === 'email' ? '@' : esc(s.kind || 'link');
-    const rawHref = s.kind === 'email' && !String(s.url).startsWith('mailto:') ? 'mailto:' + s.url : s.url;
-    const href = safeUrl(rawHref, true);
+  return (socials || []).filter((s) => s && s.kind !== 'email' && s.url).map((s) => {
+    const label = iconFor(s.kind) || esc(s.kind || 'link');
+    const href = safeUrl(s.url);
     if (!href) return '';
-    return '<a class="social-dot" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer" title="' + esc(s.kind || '') + '">' + label + '</a>';
+    return '<a class="social-dot" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer" title="' + esc(s.kind || '') + '" aria-label="' + esc(s.kind || 'link') + '">' + label + '</a>';
   }).join('');
 }
 export async function initFront() {

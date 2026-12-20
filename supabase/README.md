@@ -1,4 +1,4 @@
-# Supabase 开通与迁移指南（P4）
+# Supabase 开通与迁移指南
 
 ## 1. 建项目
 1. supabase.com → Dashboard → New project（Free tier 足够个人站）。
@@ -33,7 +33,7 @@ Project Settings → API：复制 Project URL 与 anon public key。
 - 管理员(authenticated + admin_users)：全部内容表增删改查 + 构建记录 + Storage 写。
 - admin_users 写入仅 service_role（引导时用 SQL），杜绝自我提权。
 - Storage：covers/post-images ≤2MB、avatars ≤1MB，仅 jpg/png/webp；写仅管理员。
-## P6 触发链开通（方案 B：GitHub Actions）
+## 发布触发链开通（GitHub Actions）
 1. GitHub 建仓库并推送本仓库（含 .github/workflows/deploy.yml）。
 2. GitHub → Settings → Secrets and variables → Actions：
    - Secrets：CLOUDFLARE_API_TOKEN（Cloudflare API token，Pages:Edit）、CLOUDFLARE_ACCOUNT_ID。

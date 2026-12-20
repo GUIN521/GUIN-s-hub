@@ -2,14 +2,15 @@
 let _sup = null;
 async function sb() { if (!_sup) _sup = (await import('./supabase.js')).supabase; return _sup; }
 export const esc = (s) => String(s ?? '').split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;').split('"').join('&quot;').split("'").join('&#39;');
-export function safeUrl(u, allowMailto = false) {
-  const s = String(u ?? '').trim();
+export function safeUrl(u) {
+  // Browsers drop tab/newline chars before parsing, so "/\t/evil.com" would become protocol-relative: strip them first.
+  const s = String(u ?? '').replace(/[\t\n\r]/g, '').trim();
   if (!s) return '';
-  if (s.startsWith('/') && !s.startsWith('//')) return s;
+  // Root-relative is fine; "//" and "/\" both resolve to another origin.
+  if (s.startsWith('/')) return /^\/[^/\\]/.test(s) ? s : '';
   try {
     const p = new URL(s);
     if (p.protocol === 'https:' || p.protocol === 'http:') return s;
-    if (allowMailto && p.protocol === 'mailto:') return s;
   } catch { /* invalid URL */ }
   return '';
 }
@@ -20,7 +21,7 @@ export async function getSettings() {
 }
 export async function getProfile() {
   const supabase = await sb(); if (!supabase) return null;
-  const { data } = await supabase.from('profiles').select('*').limit(1);
+  const { data } = await supabase.from('profiles').select('display_name,slogan,avatar_url,bio_md').limit(1);
   return (data || [])[0] || null;
 }
 export async function getPostsIndex() {
