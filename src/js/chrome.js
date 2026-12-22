@@ -11,7 +11,8 @@ export function renderChrome() {
       '<a class="brand" href="/" data-path="/">Guinsoo</a>' +
       '<button class="nav-burger" aria-label="打开菜单" aria-expanded="false">☰</button>' +
       '<nav class="nav-links" aria-label="主导航">' +
-      NAV.map(([href, label]) => '<a href="' + href + '" data-path="' + href.replace(/\/$/, '') + '">' + label + '</a>').join('') +
+      '<span class="nav-pill" aria-hidden="true"></span>' +
+      NAV.map(([href, label]) => '<a href="' + href + '" data-path="' + (href === '/' ? '/' : href.replace(/\/$/, '')) + '">' + label + '</a>').join('') +
       '</nav><button class="theme-toggle" aria-label="切换主题"><span class="knob"></span></button>' +
       '</div>';
   }
