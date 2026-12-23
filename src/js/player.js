@@ -313,7 +313,9 @@ export function initPlayer() {
     const r = root.getBoundingClientRect();
     drag = { pointerId: e.pointerId, startX: e.clientX, startY: e.clientY,
       left: r.left, top: r.top, width: r.width, height: r.height, moved: false };
-    try { root.setPointerCapture(e.pointerId); } catch { /* synthetic pointers */ }
+    // Do not capture the pointer yet: capturing on pointerdown retargets the
+    // eventual click to the root, so buttons inside (the expand disc, play…)
+    // would never receive their click. Capture only once a real drag starts.
   }
   function onPointerMove(e) {
     if (!drag || e.pointerId !== drag.pointerId) return;
@@ -323,6 +325,7 @@ export function initPlayer() {
       if (Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
       drag.moved = true;
       root.classList.add('is-dragging');
+      try { root.setPointerCapture(e.pointerId); } catch { /* synthetic pointers */ }
     }
     e.preventDefault();
     const v = viewportSize();
@@ -344,9 +347,11 @@ export function initPlayer() {
   }
 
   root.addEventListener('pointerdown', onPointerDown);
-  root.addEventListener('pointermove', onPointerMove, { passive: false });
-  root.addEventListener('pointerup', onPointerUp);
-  root.addEventListener('pointercancel', onPointerUp);
+  // Listen on window while a press is pending so drags keep tracking outside the
+  // player; a click without movement stays a normal click on the pressed button.
+  window.addEventListener('pointermove', onPointerMove, { passive: false });
+  window.addEventListener('pointerup', onPointerUp);
+  window.addEventListener('pointercancel', onPointerUp);
   root.addEventListener('lostpointercapture', (e) => { if (drag) onPointerUp(e); });
   root.addEventListener('click', (e) => {
     if (Date.now() < suppressClickUntil) {
