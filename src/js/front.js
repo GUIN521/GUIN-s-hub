@@ -64,8 +64,21 @@ export async function initFront() {
     const friends = await getTable('friends', 'sort');
     fr.innerHTML = friends.filter((f) => f.is_visible).map((f) => {
       const furl = safeUrl(f.url);
-      return '<article class="card"><h3>' + esc(f.name) + '</h3><p>' + esc(f.description) + '</p><div class="work-links">' + (furl ? '<a class="btn" href="' + esc(furl) + '" target="_blank" rel="noopener noreferrer">去串门 →</a>' : '') + '</div></article>';
+      const avatar = safeUrl(f.avatar_url);
+      const initial = esc(Array.from(String(f.name || '').trim())[0] || '·');
+      const name = esc(f.name);
+      const desc = esc(f.description || '');
+      const inner = '<span class="friend-avatar" aria-hidden="true">' + initial +
+        (avatar ? '<img class="friend-avatar-img" src="' + esc(avatar) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '') + '</span>' +
+        '<div class="friend-text"><h3 class="friend-name">' + name + '</h3>' +
+        (desc ? '<p class="friend-desc">' + desc + '</p>' : '') + '</div>';
+      const body = furl
+        ? '<a class="friend-link" href="' + esc(furl) + '" target="_blank" rel="noopener noreferrer">' + inner + '</a>'
+        : '<div class="friend-link">' + inner + '</div>';
+      return '<article class="card friend-card">' + body + '</article>';
     }).join('');
+    // A broken avatar falls back to the initial letter underneath it.
+    fr.querySelectorAll('.friend-avatar-img').forEach((img) => img.addEventListener('error', () => img.remove(), { once: true }));
     const fe = document.querySelector('[data-friends-empty]'); if (fe) fe.hidden = friends.some((f) => f.is_visible);
   }
 }

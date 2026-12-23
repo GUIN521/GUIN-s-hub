@@ -196,14 +196,18 @@ export function initPjax(onEnhance) {
     const nav = body.querySelector(':scope > [data-nav]');
     const footer = body.querySelector(':scope > [data-footer]');
     const player = document.getElementById('music-player');
+    // Runtime-created fixed layers (e.g. the ambient particle canvas) opt out of the swap.
+    const persistent = Array.from(body.children).filter((el) => el.hasAttribute('data-pjax-persist'));
     const fragment = document.createDocumentFragment();
     for (const node of Array.from(nextBody.children)) {
       if (node.tagName === 'SCRIPT' || node.tagName === 'NOSCRIPT' || node.tagName === 'TEMPLATE') continue;
+      if (node.hasAttribute('data-pjax-persist')) continue;
       if (node.hasAttribute('data-nav')) { if (nav) fragment.appendChild(nav); continue; }
       if (node.hasAttribute('data-footer')) { if (footer) fragment.appendChild(footer); continue; }
       if (node.id === 'music-player') continue;
       fragment.appendChild(document.importNode(node, true));
     }
+    for (const node of persistent) fragment.appendChild(node);
     if (player) fragment.appendChild(player);
     body.className = nextBody.className;
     body.replaceChildren(fragment);

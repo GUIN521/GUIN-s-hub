@@ -7,6 +7,7 @@ import { initFront } from './front.js';
 import { initTaxonomy } from './taxonomy.js';
 import { initPostPage } from './post-page.js';
 import { initPlayer } from './player.js';
+import { initAmbient } from './ambient.js';
 import { initPjax } from './pjax.js';
 
 // Everything that depends on the current <main> goes through here. PJAX calls it
@@ -21,6 +22,7 @@ function enhanceMain() {
 
 renderChrome();
 initTheme();
+initAmbient();
 initNav();
 initPlayer();
 enhanceMain();
