@@ -98,8 +98,73 @@ body.page-blog::after { content: ''; position: fixed; inset: 64px 0 0; z-index: 
 .work-links .btn[disabled] { opacity: .45; cursor: not-allowed; }
 .grow-card { border: 1px dashed var(--border); border-radius: var(--radius-card); padding: var(--space-4); display: flex; align-items: center; justify-content: center; color: var(--text-sub); min-height: 200px; text-align: center; }
 /* links / 404 */
-.apply-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: var(--space-3); max-width: var(--read-width); }
-.apply-box code { font-family: var(--font-mono); font-size: 13px; color: var(--accent); }
 .nf { text-align: center; padding: 16vh 0; }
 .nf h1 { font-family: var(--font-serif); font-size: 40px; }
 .nf p { color: var(--text-sub); }
+
+/* Blog list cards — frosted glass (index / archive / category / tag).
+   The shared listPage template renders <div class="cards"><article class="card">…
+   Scoped to .page-blog so home / works / friends cards keep their own look. */
+.page-blog .cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+.page-blog .cards > .card {
+  /* Dark glass is the default; the light block below only swaps these tokens. */
+  --glass-bg: rgba(26, 30, 36, .56);
+  --glass-bg-solid: rgba(26, 30, 36, .9);
+  --glass-border: rgba(255, 255, 255, .14);
+  --glass-border-hover: rgba(255, 255, 255, .28);
+  --glass-shadow: 0 10px 28px rgba(0, 0, 0, .3);
+  --glass-shadow-hover: 0 12px 32px rgba(0, 0, 0, .38);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, .08);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  padding: 20px 24px;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--glass-shadow), var(--glass-highlight);
+  transition: border-color var(--dur-med) ease, box-shadow var(--dur-med) ease;
+}
+:root[data-theme='light'] .page-blog .cards > .card {
+  --glass-bg: rgba(255, 255, 255, .56);
+  --glass-bg-solid: rgba(255, 255, 255, .86);
+  --glass-border: rgba(0, 0, 0, .08);
+  --glass-border-hover: rgba(0, 0, 0, .18);
+  --glass-shadow: 0 6px 20px rgba(22, 40, 60, .08);
+  --glass-shadow-hover: 0 8px 24px rgba(22, 40, 60, .12);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, .65);
+}
+/* Follow the OS preference only while no explicit data-theme is set; the manual
+   theme toggle writes data-theme and therefore always wins. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) .page-blog .cards > .card {
+    --glass-bg: rgba(255, 255, 255, .56);
+    --glass-bg-solid: rgba(255, 255, 255, .86);
+    --glass-border: rgba(0, 0, 0, .08);
+    --glass-border-hover: rgba(0, 0, 0, .18);
+    --glass-shadow: 0 6px 20px rgba(22, 40, 60, .08);
+    --glass-shadow-hover: 0 8px 24px rgba(22, 40, 60, .12);
+    --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, .65);
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .page-blog .cards > .card:hover {
+    border-color: var(--glass-border-hover);
+    box-shadow: var(--glass-shadow-hover), var(--glass-highlight);
+  }
+}
+.page-blog .cards > .card:focus-within { border-color: var(--glass-border-hover); }
+/* No backdrop-filter (older browsers): fall back to a more opaque solid tint. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .page-blog .cards > .card { background: var(--glass-bg-solid); }
+}
+.page-blog .cards > .card h3 { margin: 0 0 var(--space-1); font-size: 19px; line-height: 1.5; }
+.page-blog .cards > .card p { margin: 0; color: var(--text-sub); font-size: 14px; }
+.page-blog .cards > .card .meta { margin-top: var(--space-2); font-size: 13px; }
+@media (max-width: 768px) {
+  .page-blog .cards { gap: var(--space-2); }
+  .page-blog .cards > .card { padding: 16px 18px; }
+}

@@ -67,6 +67,5 @@ export async function initFront() {
       return '<article class="card"><h3>' + esc(f.name) + '</h3><p>' + esc(f.description) + '</p><div class="work-links">' + (furl ? '<a class="btn" href="' + esc(furl) + '" target="_blank" rel="noopener noreferrer">去串门 →</a>' : '') + '</div></article>';
     }).join('');
     const fe = document.querySelector('[data-friends-empty]'); if (fe) fe.hidden = friends.some((f) => f.is_visible);
-    const ap = document.querySelector('[data-apply]'); if (ap && settings.friend_apply) ap.textContent = settings.friend_apply;
   }
 }

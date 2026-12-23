@@ -41,7 +41,7 @@ function postPage(p, catName, tagNames, prev, next) {
     '<div class="article-tags">' + tagNames.map((t) => '<span class="chip">#' + esc(t) + '</span>').join('') + '</div>' +
     '<nav class="article-nav"><span>' + (prev ? '<a href="/blog/' + esc(prev.slug) + '/">← ' + esc(prev.title) + '</a>' : '') + '</span><span>' + (next ? '<a href="/blog/' + esc(next.slug) + '/">' + esc(next.title) + ' →</a>' : '') + '</span></nav>' +
     '</article><aside class="toc"><h2>目录</h2>' + toc.map((t) => '<a class="toc-' + Number(t.depth) + '" href="#' + esc(t.id) + '">' + esc(t.text) + '</a>').join('') + '</aside></div></main>' +
-    '<div data-footer></div><script type="module" src="/src/js/main.js"></script><script type="module" src="/src/js/post-page.js"></script></body></html>';
+    '<div data-footer></div><script type="module" src="/src/js/main.js"></script></body></html>';
 }
 function listPage(title, desc, canon, items, emptyMsg) {
   return head(title, desc, canon) + '<main class="wrap"><div class="page-head"><h1>' + esc(title) + '</h1></div>' +

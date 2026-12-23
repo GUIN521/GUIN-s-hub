@@ -283,6 +283,15 @@ export function initNav() {
     setActiveLink();
     syncPill({ instant: false });
   });
+  // PJAX swaps the main content without reloading: reconcile the active link and pill.
+  window.addEventListener('guinsoo:pjax', () => {
+    setActiveLink();
+    syncPill({ instant: false });
+    if (burger && container.classList.contains('open')) {
+      container.classList.remove('open');
+      burger.setAttribute('aria-expanded', 'false');
+    }
+  });
   window.addEventListener('pagehide', () => {
     const fromPath = activeLink ? normalizePath(activeLink.dataset.path || '/') : null;
     if (previewLink) {

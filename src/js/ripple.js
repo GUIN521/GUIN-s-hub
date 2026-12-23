@@ -2,7 +2,7 @@
 // Perf: transform/opacity only; ripple concurrency capped; honors prefers-reduced-motion.
 export function initWater() {
   const sea = document.querySelector('.sea');
-  if (!sea) return;
+  if (!sea || sea.classList.contains('sea-live')) return;
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   sea.classList.add('sea-live');
   if (reduce) sea.classList.add('no-motion');

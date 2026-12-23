@@ -11,6 +11,7 @@ import { renderFiles } from './views/files.js';
 import { renderBuilds } from './views/builds.js';
 import { renderPosts } from './views/posts.js';
 import { renderTaxonomy } from './views/taxonomy.js';
+import { renderSongs } from './views/songs.js';
 const routes = {
   dashboard: renderDashboard, settings: renderSettings, profile: renderProfile,
   projects: renderProjects,
@@ -19,6 +20,7 @@ const routes = {
   posts: renderPosts,
   taxonomy: renderTaxonomy,
   friends: renderFriends,
+  songs: renderSongs,
   files: renderFiles,
   builds: renderBuilds,
 };

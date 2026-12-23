@@ -6,7 +6,6 @@ const DEFAULT_GITHUB = 'https://github.com/GUIN521';
 const TEXT = [
   { key: 'copyright', label: '页脚版权文字', placeholder: '© 2026 Guinsoo · 保留所有权利', hint: '显示在每个页面的最底部。留空则显示默认的“© 年份 Guinsoo · 保留所有权利”。' },
   { key: 'beian', label: '备案号', placeholder: '留空则不显示', hint: '可选。网站没有备案就留空，页脚不会出现这一项。' },
-  { key: 'friend_apply', label: '友链申请说明', textarea: true, hint: '显示在「友链」页申请格式的上方，告诉大家怎么联系你。' },
 ];
 export async function renderSettings(out) {
   loading(out);
@@ -15,7 +14,7 @@ export async function renderSettings(out) {
   const map = Object.fromEntries(data.map((r) => [r.key, r.value]));
   const text = (k) => (typeof map[k] === 'string' ? map[k] : '');
   const github = (((Array.isArray(map.socials) ? map.socials : []).find((s) => s && s.kind === 'github')) || {}).url || '';
-  out.innerHTML = '<section class="panel"><h2>网站设置</h2><p class="muted intro">这里控制页脚和友链页显示的文字，以及首页、页脚的 GitHub 图标。保存后刷新网站即可看到。</p><form data-settings class="form-grid">' +
+  out.innerHTML = '<section class="panel"><h2>网站设置</h2><p class="muted intro">这里控制页脚显示的文字，以及首页、页脚的 GitHub 图标。保存后刷新网站即可看到。</p><form data-settings class="form-grid">' +
     TEXT.map((f) => fld(f.label,
       f.textarea ? '<textarea class="plain" name="' + f.key + '" rows="3">' + esc(text(f.key)) + '</textarea>' : '<input name="' + f.key + '" value="' + esc(text(f.key)) + '" placeholder="' + esc(f.placeholder) + '">',
       f.hint, f.textarea)).join('') +

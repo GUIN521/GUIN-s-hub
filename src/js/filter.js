@@ -2,6 +2,8 @@
 // Chips may be added after page load (e.g. technology chips rendered from database content), so clicks are delegated.
 export function initFilters() {
   document.querySelectorAll('[data-filter-scope]').forEach((scope) => {
+    if (scope.dataset.filterReady === '1') return;
+    scope.dataset.filterReady = '1';
     const chips = () => Array.from(scope.querySelectorAll('[data-filter-cat],[data-filter-tag]'));
     let cat = '', tag = '', q = '';
     const apply = () => {

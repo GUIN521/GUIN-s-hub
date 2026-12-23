@@ -1,4 +1,5 @@
 @import './transitions.css';
+@import './player.css';
 /* Base reset + shared chrome (nav / footer / buttons / chips / empty-state). */
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
