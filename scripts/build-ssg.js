@@ -13,8 +13,12 @@ const render = createRenderer(purify);
 const ROOT = fileURLToPath(new URL('..', import.meta.url)).replace(/[\\/]$/, '');
 function loadEnv() {
   const env = { ...process.env };
-  const p = ROOT + '/.env.local';
-  if (existsSync(p)) for (const line of readFileSync(p, 'utf8').split('\n')) { const l = line.replace('\r', ''); const i = l.indexOf('='); if (i > 0 && !env[l.slice(0, i)]) env[l.slice(0, i)] = l.slice(i + 1); }
+  // Local dev has .env.local; CI/Cloudflare Pages has no .env.local but ships the
+  // public anon-key values in the committed .env.production file.
+  for (const name of ['.env.local', '.env.production']) {
+    const p = ROOT + '/' + name;
+    if (existsSync(p)) for (const line of readFileSync(p, 'utf8').split('\n')) { const l = line.replace('\r', ''); const i = l.indexOf('='); if (i > 0 && !env[l.slice(0, i)]) env[l.slice(0, i)] = l.slice(i + 1); }
+  }
   return env;
 }
 const SAFE_SLUG = /^[\p{L}\p{N}_-]+$/u;

@@ -6,7 +6,7 @@
   "description": "Guinsoo personal portfolio + blog (SSG) + admin SPA",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "node scripts/build-ssg.js && vite build",
     "build:ssg": "node scripts/build-ssg.js",
     "build:full": "node scripts/build-ssg.js && vite build",
     "preview": "vite preview"
