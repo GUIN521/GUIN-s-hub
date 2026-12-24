@@ -24,7 +24,7 @@ function head(title, desc, canonical, extra = '') {
     '<title>' + esc(title) + '</title><meta name="description" content="' + esc(desc) + '">' +
     '<link rel="canonical" href="' + esc(canonical) + '">' +
     '<meta property="og:title" content="' + esc(title) + '"><meta property="og:description" content="' + esc(desc) + '"><meta property="og:url" content="' + esc(canonical) + '"><meta property="og:type" content="article">' +
-    '<link rel="icon" type="image/svg+xml" href="/favicon.svg">' +
+    '<link rel="icon" type="image/png" href="/favicon.png">' +
     '<script>(function(){try{var t=localStorage.getItem(\'guinsoo-theme\');if(t!==\'light\'&&t!==\'dark\')t=\'dark\';document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme=\'dark\';}})();</script>' +
     '<link rel="stylesheet" href="/src/styles/tokens.css"><link rel="stylesheet" href="/src/styles/base.css"><link rel="stylesheet" href="/src/styles/pages.css"><link rel="stylesheet" href="/src/styles/article.css">' + extra + '</head><body class="page-blog"><div data-nav></div>';
 }
