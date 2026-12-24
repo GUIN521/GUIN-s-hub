@@ -16,9 +16,22 @@ Deno.serve(async (req) => {
   const trigger = ['publish', 'unpublish', 'manual'].includes(rawTrigger) ? rawTrigger : (aliases[rawTrigger] || 'manual');
   const owner = Deno.env.get('GH_OWNER'), repo = Deno.env.get('GH_REPO'), pat = Deno.env.get('GH_PAT');
   if (!owner || !repo || !pat) return json({ error: 'missing github config' }, 500);
-  const disp = await fetch('https://api.github.com/repos/' + owner + '/' + repo + '/actions/workflows/deploy.yml/dispatches', {
+  const api = 'https://api.github.com/repos/' + owner + '/' + repo;
+  const ghHeaders = { Authorization: 'Bearer ' + pat, Accept: 'application/vnd.github+json', 'User-Agent': 'guinsoo-rebuild' };
+  // Only the latest rebuild may win: cancel queued/running deploys before dispatching a new one.
+  // (Doing this here avoids needing a concurrency block in the workflow file.)
+  const activeRes = await fetch(api + '/actions/workflows/deploy.yml/runs?per_page=20', { headers: ghHeaders });
+  if (activeRes.ok) {
+    const active = await activeRes.json();
+    for (const run of (active.workflow_runs || [])) {
+      if (['queued', 'in_progress', 'waiting', 'pending', 'requested'].includes(run.status)) {
+        await fetch(api + '/actions/runs/' + run.id + '/cancel', { method: 'POST', headers: ghHeaders });
+      }
+    }
+  }
+  const disp = await fetch(api + '/actions/workflows/deploy.yml/dispatches', {
     method: 'POST',
-    headers: { Authorization: 'Bearer ' + pat, Accept: 'application/vnd.github+json', 'User-Agent': 'guinsoo-rebuild' },
+    headers: ghHeaders,
     body: JSON.stringify({ ref: 'main' }),
   });
   if (disp.status !== 204) return json({ error: 'dispatch failed ' + disp.status }, 502);
