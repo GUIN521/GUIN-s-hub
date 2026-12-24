@@ -9,7 +9,11 @@ Deno.serve(async (req) => {
   const { data: isAdmin, error: ie } = await user.rpc('is_admin');
   if (ie || !isAdmin) return json({ error: 'not admin' }, 403);
   const body = await req.json().catch(() => ({}));
-  const trigger = ['publish', 'unpublish', 'manual'].includes(body.trigger) ? body.trigger : 'manual';
+  // Accept both the post status names (published/unpublished) used by older admin bundles
+  // and the canonical trigger names, so records always carry a valid trigger.
+  const aliases: Record<string, string> = { published: 'publish', unpublished: 'unpublish' };
+  const rawTrigger = String(body.trigger || '');
+  const trigger = ['publish', 'unpublish', 'manual'].includes(rawTrigger) ? rawTrigger : (aliases[rawTrigger] || 'manual');
   const owner = Deno.env.get('GH_OWNER'), repo = Deno.env.get('GH_REPO'), pat = Deno.env.get('GH_PAT');
   if (!owner || !repo || !pat) return json({ error: 'missing github config' }, 500);
   const disp = await fetch('https://api.github.com/repos/' + owner + '/' + repo + '/actions/workflows/deploy.yml/dispatches', {

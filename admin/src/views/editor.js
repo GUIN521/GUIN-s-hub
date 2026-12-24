@@ -16,6 +16,8 @@ export async function renderEditor(out, id) {
   const m = post.data || { title: '', slug: '', excerpt: '', content_md: '', cover_url: '', category_id: '', published_at: '', is_pinned: false, status: 'draft' };
   let selTags = (pt.data || []).map((r) => r.tag_id);
   let pid = id;
+  let saving = false;
+  let waitToken = 0;
   const draw = () => {
     out.innerHTML = '<section class="panel"><h2>' + (pid ? '编辑文章' : '写新文章') + ' <span class="chip">' + esc(label(POST_STATUS, m.status)) + '</span></h2>' +
       '<form data-meta class="editor-meta">' +
@@ -56,28 +58,60 @@ export async function renderEditor(out, id) {
       const url = supabase.storage.from('post-images').getPublicUrl(path).data.publicUrl;
       ta.value += '\n![image](' + url + ')\n'; preview(); toast('图片已插入', 'ok');
     });
-    const save = async (status) => {
-      const fd = new FormData(out.querySelector('[data-meta]'));
-      m.title = fd.get('title'); m.slug = fd.get('slug'); m.excerpt = fd.get('excerpt');
-      m.category_id = fd.get('category_id') || null; m.cover_url = fd.get('cover_url') || null;
-      m.is_pinned = fd.has('is_pinned'); m.content_md = ta.value;
-      m.published_at = fd.get('published_at') ? new Date(fd.get('published_at')).toISOString() : null;
-      m.status = status;
-      if (status === 'published' && !m.published_at) m.published_at = new Date().toISOString();
-      selTags = Array.from(out.querySelector('[name=tags]').selectedOptions).map((o) => o.value);
-      const payload = { title: m.title, slug: m.slug, excerpt: m.excerpt, content_md: m.content_md, cover_url: m.cover_url, category_id: m.category_id, is_pinned: m.is_pinned, published_at: m.published_at, status: m.status };
-      const q = pid ? supabase.from('posts').update(payload).eq('id', pid) : supabase.from('posts').insert(payload).select();
-      const { data, error } = await q;
-      if (error) return toast('保存失败：' + error.message, 'err');
-      if (!pid) pid = data[0].id;
-      await supabase.from('post_tags').delete().eq('post_id', pid);
-      if (selTags.length) await supabase.from('post_tags').insert(selTags.map((t) => ({ post_id: pid, tag_id: t })));
-      if (status === 'published' || status === 'unpublished') {
-        const { error: fnErr } = await supabase.functions.invoke('rebuild', { body: { trigger: status } });
-        if (fnErr) toast('已保存，但网站更新没有触发成功：' + fnErr.message, 'err');
+    // After publishing, the site is rebuilt in the background (~30-60s).
+    // Poll the build status so the editor can tell the user when it is really done.
+    const waitForBuild = async (token, buildId) => {
+      // GitHub needs a few seconds to register the dispatched workflow run.
+      await new Promise((r) => setTimeout(r, 12000));
+      for (let i = 0; i < 30 && token === waitToken; i++) {
+        const { data, error } = await supabase.functions.invoke('build-status', { body: buildId ? { build_id: buildId } : {} });
+        if (token !== waitToken) return;
+        if (!error && data) {
+          if (data.status === 'success') { toast('网站已更新，刷新前台页面即可看到', 'ok'); return; }
+          if (data.status === 'failed') { toast('网站更新失败，请到「更新记录」查看原因', 'err'); return; }
+        }
+        await new Promise((r) => setTimeout(r, 3000));
       }
-      toast(status === 'published' ? '已发布，网站正在更新' : status === 'unpublished' ? '已下架，网站正在更新' : '草稿已保存', 'ok');
-      draw();
+      if (token === waitToken) toast('网站还在更新，稍后到「更新记录」点「刷新结果」', 'ok');
+    };
+    const save = async (status) => {
+      if (saving) return;
+      saving = true;
+      try {
+        const fd = new FormData(out.querySelector('[data-meta]'));
+        m.title = fd.get('title'); m.slug = fd.get('slug'); m.excerpt = fd.get('excerpt');
+        m.category_id = fd.get('category_id') || null; m.cover_url = fd.get('cover_url') || null;
+        m.is_pinned = fd.has('is_pinned'); m.content_md = ta.value;
+        m.published_at = fd.get('published_at') ? new Date(fd.get('published_at')).toISOString() : null;
+        m.status = status;
+        if (status === 'published' && !m.published_at) m.published_at = new Date().toISOString();
+        selTags = Array.from(out.querySelector('[name=tags]').selectedOptions).map((o) => o.value);
+        const payload = { title: m.title, slug: m.slug, excerpt: m.excerpt, content_md: m.content_md, cover_url: m.cover_url, category_id: m.category_id, is_pinned: m.is_pinned, published_at: m.published_at, status: m.status };
+        const q = pid ? supabase.from('posts').update(payload).eq('id', pid) : supabase.from('posts').insert(payload).select();
+        const { data, error } = await q;
+        if (error) return toast('保存失败：' + error.message, 'err');
+        if (!pid) pid = data[0].id;
+        await supabase.from('post_tags').delete().eq('post_id', pid);
+        if (selTags.length) await supabase.from('post_tags').insert(selTags.map((t) => ({ post_id: pid, tag_id: t })));
+        if (status === 'published' || status === 'unpublished') {
+          // rebuild expects publish/unpublish (not the post status published/unpublished)
+          const trigger = status === 'published' ? 'publish' : 'unpublish';
+          const { data: fnData, error: fnErr } = await supabase.functions.invoke('rebuild', { body: { trigger } });
+          if (fnErr) {
+            toast('已保存，但网站更新没有触发成功：' + fnErr.message, 'err');
+          } else {
+            toast(status === 'published' ? '已发布，网站正在重新生成（约 30–60 秒）…' : '已下架，网站正在重新生成（约 30–60 秒）…', 'ok');
+            waitToken += 1;
+            waitForBuild(waitToken, fnData && fnData.build ? fnData.build.id : null);
+          }
+        } else {
+          waitToken += 1;
+          toast('草稿已保存', 'ok');
+        }
+        draw();
+      } finally {
+        saving = false;
+      }
     };
     out.querySelector('[data-draft]').addEventListener('click', () => save('draft'));
     out.querySelector('[data-publish]').addEventListener('click', () => save('published'));
