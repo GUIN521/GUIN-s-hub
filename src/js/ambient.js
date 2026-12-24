@@ -12,6 +12,9 @@ const REVEAL_STEP = 80; // ms between rows
 const REVEAL_TOTAL = 600; // ms — every row finishes by this mark
 const REVEAL_MIN = 200;
 const TAU = Math.PI * 2;
+const MAX_DPR = 1.5; // soft glows do not need a 2x/3x canvas backing store
+const AMBIENT_FPS = 30; // the drift is slow; 30fps is visually the same and much cheaper
+const SCROLL_QUIET_MS = 140; // resume the ambient drift shortly after scrolling stops
 
 const mqFine = window.matchMedia(FINE_POINTER);
 const mqReduce = window.matchMedia(REDUCED_MOTION);
@@ -49,9 +52,12 @@ export function initAmbient() {
   // pixels it paints (the layout viewport can exclude the scrollbar gutter).
   let W = canvas.clientWidth || document.documentElement.clientWidth || window.innerWidth;
   let H = canvas.clientHeight || document.documentElement.clientHeight || window.innerHeight;
-  let DPR = Math.min(window.devicePixelRatio || 1, 2);
+  let DPR = Math.min(window.devicePixelRatio || 1, MAX_DPR);
   let raf = 0;
   let lastTime = 0;
+  let lastDraw = 0;
+  let scrolling = false;
+  let scrollTimer = 0;
   let time = 0;
 
   // ---------------- particles ----------------
@@ -137,9 +143,11 @@ export function initAmbient() {
 
   // ---------------- parallax state ----------------
   const par = { tx: 0, ty: 0, cx: 0, cy: 0 };
+  let appliedPx = '', appliedPy = '';
 
   function clearParallax() {
     par.tx = par.ty = par.cx = par.cy = 0;
+    appliedPx = appliedPy = '';
     document.documentElement.style.removeProperty('--ambient-px');
     document.documentElement.style.removeProperty('--ambient-py');
   }
@@ -152,6 +160,8 @@ export function initAmbient() {
     if (!reduced && fine && spotAlpha > .004) {
       const light = theme === 'light';
       const radius = Math.max(360, Math.min(W * .42, 640));
+      const gx = Math.max(0, spotX - radius), gy = Math.max(0, spotY - radius);
+      const gw = Math.min(W, spotX + radius) - gx, gh = Math.min(H, spotY + radius) - gy;
       ctx.save();
       ctx.globalCompositeOperation = light ? 'source-over' : 'lighter';
       const g = ctx.createRadialGradient(spotX, spotY, 0, spotX, spotY, radius);
@@ -165,13 +175,13 @@ export function initAmbient() {
         g.addColorStop(1, 'rgba(232,180,90,0)');
       }
       ctx.fillStyle = g;
-      ctx.fillRect(0, 0, W, H);
+      ctx.fillRect(gx, gy, gw, gh);
       if (!light) {
         const cool = ctx.createRadialGradient(spotX, spotY, 0, spotX, spotY, Math.min(radius * .48, 280));
         cool.addColorStop(0, 'rgba(214,228,255,' + (.05 * spotAlpha) + ')');
         cool.addColorStop(1, 'rgba(214,228,255,0)');
         ctx.fillStyle = cool;
-        ctx.fillRect(0, 0, W, H);
+        ctx.fillRect(gx, gy, gw, gh);
       }
       ctx.restore();
     }
@@ -209,13 +219,19 @@ export function initAmbient() {
     par.cx += dx * k;
     par.cy += dy * k;
     // opposite direction to the pointer
-    document.documentElement.style.setProperty('--ambient-px', (-par.cx).toFixed(2) + 'px');
-    document.documentElement.style.setProperty('--ambient-py', (-par.cy).toFixed(2) + 'px');
+    // Write only on a 0.1px change so a moving pointer does not restyle the whole page every frame.
+    const nx = (-par.cx).toFixed(1), ny = (-par.cy).toFixed(1);
+    if (nx !== appliedPx) { document.documentElement.style.setProperty('--ambient-px', nx + 'px'); appliedPx = nx; }
+    if (ny !== appliedPy) { document.documentElement.style.setProperty('--ambient-py', ny + 'px'); appliedPy = ny; }
   }
 
   function frame(now) {
     raf = 0;
     if (reduced) return;
+    raf = requestAnimationFrame(frame);
+    // Do not spend a single canvas paint while the user is actively scrolling.
+    if (document.hidden || scrolling || now - lastDraw < 1000 / AMBIENT_FPS) return;
+    lastDraw = now;
     const dt = Math.min(.05, lastTime ? (now - lastTime) / 1000 : .016);
     lastTime = now;
     time += dt;
@@ -223,12 +239,12 @@ export function initAmbient() {
     stepSpotlight(dt);
     stepParallax(dt);
     draw();
-    raf = requestAnimationFrame(frame);
   }
 
   function startLoop() {
     if (reduced || raf) return;
     lastTime = 0;
+    lastDraw = 0;
     raf = requestAnimationFrame(frame);
   }
 
@@ -242,7 +258,7 @@ export function initAmbient() {
     const oldH = H;
     W = canvas.clientWidth || document.documentElement.clientWidth || window.innerWidth;
     H = canvas.clientHeight || document.documentElement.clientHeight || window.innerHeight;
-    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    DPR = Math.min(window.devicePixelRatio || 1, MAX_DPR);
     canvas.width = Math.round(W * DPR);
     canvas.height = Math.round(H * DPR);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -269,6 +285,8 @@ export function initAmbient() {
     }
 
     // CSS vars used by the masked border ring on .cards > .card
+    // Leave the hover-only card ring alone while scrolling through cards.
+    if (scrolling) return;
     const target = e.target instanceof Element ? e.target : null;
     const card = target ? target.closest('.cards > .card') : null;
     if (card) {
@@ -322,7 +340,15 @@ export function initAmbient() {
   }
   if (mqFine.addEventListener) mqFine.addEventListener('change', onFineChange);
 
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) lastTime = 0; });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { lastTime = 0; lastDraw = 0; } });
+
+  // A scroll is the most expensive moment for the page, so the ambient canvas takes a break:
+  // no clearing, no particle pass, no pointer-following vars until 140ms after the last scroll.
+  window.addEventListener('scroll', () => {
+    scrolling = true;
+    if (scrollTimer) clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(() => { scrolling = false; scrollTimer = 0; lastTime = 0; lastDraw = 0; }, SCROLL_QUIET_MS);
+  }, { passive: true });
 
   // ---------------- one-shot home reveal ----------------
   const revealed = new WeakSet();

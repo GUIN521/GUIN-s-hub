@@ -167,6 +167,7 @@ body.page-blog::after { content: ''; position: fixed; inset: 64px 0 0; z-index: 
 @media (max-width: 768px) {
   .page-blog .cards { gap: var(--space-2); }
   .page-blog .cards > .card { padding: 16px 18px; }
+  .page-blog .cards > .card { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--glass-bg-solid); }
 }
 
 /* Friends — avatar + name + one-line intro. */
@@ -203,6 +204,9 @@ body.page-blog::after { content: ''; position: fixed; inset: 64px 0 0; z-index: 
     border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
     box-shadow: 0 8px 24px color-mix(in srgb, var(--text) 8%, transparent);
   }
+}
+@media (max-width: 768px) {
+  .page-links .cards > .friend-card { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--surface); }
 }
 .page-links .friend-avatar {
   position: relative;

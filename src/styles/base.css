@@ -14,7 +14,9 @@ body {
   font-size: 16px; line-height: 1.8;
   color: var(--text);
   background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 55%, var(--bg-bot) 100%);
-  background-attachment: fixed;
+  /* Keep the page gradient in the normal scroll layer: a viewport-fixed body background
+     forces a full repaint on every scroll frame on many GPUs/browsers. */
+  background-attachment: scroll;
   min-height: 100vh;
   transition: background-color var(--dur-med), color var(--dur-med);
 }
@@ -53,6 +55,8 @@ a:hover { text-decoration: underline; }
   .nav-links a { justify-content: flex-start; min-height: 44px; padding: 0 16px; }
   .nav-burger { display: block; }
   .theme-toggle { margin-left: var(--space-2); }
+  /* Large backdrop blurs over a moving page are the usual mobile scroll-jank culprit. */
+  .nav { -webkit-backdrop-filter: none; backdrop-filter: none; background: color-mix(in srgb, var(--bg-top) 94%, transparent); }
 }
 /* chips / buttons / empty-state */
 .chip { display: inline-block; padding: 4px 14px; border: 1px solid var(--border); border-radius: var(--radius-pill); color: var(--text-sub); font-size: 13px; }
