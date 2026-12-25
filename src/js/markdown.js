@@ -4,6 +4,35 @@ import { Marked } from 'marked';
 import { markedHighlight } from 'marked-highlight';
 import hljs from 'highlight.js/lib/common';
 
+const hookedPurify = new WeakSet();
+
+function ensureSanitizeHook(purify) {
+  if (!purify || typeof purify.addHook !== 'function' || hookedPurify.has(purify)) return;
+  hookedPurify.add(purify);
+  purify.addHook('afterSanitizeAttributes', (node) => {
+    if (!node || node.nodeType !== 1) return;
+    if (node.tagName === 'A') {
+      const target = node.getAttribute('target');
+      if (target !== null) {
+        if (target === '_blank') {
+          node.setAttribute('rel', 'noopener noreferrer');
+        } else {
+          node.removeAttribute('target');
+        }
+      }
+    }
+    if (node.tagName === 'IMG') {
+      const src = node.getAttribute('src') || '';
+      if (/^\s*data:/i.test(src)) node.removeAttribute('src');
+    }
+    // Prevent DOM clobbering while keeping heading IDs generated for TOC links.
+    if (!/^H[1-6]$/.test(node.tagName)) {
+      if (node.hasAttribute('id')) node.removeAttribute('id');
+      if (node.hasAttribute('name')) node.removeAttribute('name');
+    }
+  });
+}
+
 export function slug(text) {
   return String(text).trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '');
 }
@@ -13,6 +42,10 @@ export function countWords(md) {
   return m ? m.length : 0;
 }
 export function createRenderer(purify) {
+  ensureSanitizeHook(purify);
+  let curToc = [];
+  let seenIds = new Map();
+
   const marked = new Marked(
     markedHighlight((code, lang) => {
       if (lang && hljs.getLanguage(lang)) return hljs.highlight(code, { language: lang }).value;
@@ -24,18 +57,29 @@ export function createRenderer(purify) {
     renderer: {
       heading(token) {
         const depth = token.depth ?? 2;
-        const text = token.tokens ? this.parser.parseInline(token.tokens) : String(token.text ?? '');
-        return '<h' + depth + ' id="' + slug(text) + '">' + text + '</h' + depth + '>';
+        const rawText = String(token.text ?? '');
+        const baseId = slug(rawText) || 'section';
+        const count = seenIds.get(baseId) || 0;
+        seenIds.set(baseId, count + 1);
+        const id = count === 0 ? baseId : baseId + '-' + (count + 1);
+        const htmlText = token.tokens ? this.parser.parseInline(token.tokens) : rawText;
+        if (depth === 2 || depth === 3) {
+          curToc.push({ depth, text: rawText, id });
+        }
+        return '<h' + depth + ' id="' + id + '">' + htmlText + '</h' + depth + '>';
       },
     },
   });
   return (md) => {
-    const html = purify.sanitize(marked.parse(md), { ADD_ATTR: ['target'] });
-    const toc = [];
-    for (const t of marked.lexer(md)) {
-      if (t.type === 'heading' && (t.depth === 2 || t.depth === 3)) toc.push({ depth: t.depth, text: t.text, id: slug(t.text) });
-    }
-    const words = countWords(md);
+    const src = String(md ?? '');
+    curToc = [];
+    seenIds = new Map();
+    const html = purify.sanitize(marked.parse(src), {
+      ADD_ATTR: ['target'],
+      FORBID_ATTR: ['style'],
+    });
+    const toc = curToc;
+    const words = countWords(src);
     return { html, toc, words, minutes: Math.max(1, Math.ceil(words / 400)) };
   };
 }

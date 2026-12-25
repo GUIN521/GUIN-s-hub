@@ -5,7 +5,8 @@ import { getTable, safeUrl, esc } from './data.js';
 const STATE_KEY = 'guinsoo-music-state';
 const POS_KEY = 'guinsoo-music-pos';
 const DRAG_THRESHOLD = 5;
-const DEFAULT_STATE = { collapsed: true, volume: 0.65, muted: true };
+const EDGE_MARGIN = 16;
+const DEFAULT_STATE = { collapsed: true, volume: 0.65 };
 
 const ICONS = {
   play: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M8 5.2v13.6L19 12z" fill="currentColor"/></svg>',
@@ -39,15 +40,14 @@ function removeKey(key) {
 export function initPlayer() {
   if (document.getElementById('music-player')) return;
 
-  // ----- saved UI state + volume/mute preference -----
+  // ----- saved UI state (volume + collapsed only; muted ALWAYS resets to true on refresh) -----
   const rawState = readJSON(STATE_KEY);
   const state = { ...DEFAULT_STATE };
   if (rawState && typeof rawState === 'object') {
     if (typeof rawState.collapsed === 'boolean') state.collapsed = rawState.collapsed;
-    if (typeof rawState.muted === 'boolean') state.muted = rawState.muted;
     if (typeof rawState.volume === 'number' && Number.isFinite(rawState.volume)) state.volume = clamp(rawState.volume, 0, 1);
   }
-  const saveState = () => writeJSON(STATE_KEY, state);
+  const saveState = () => writeJSON(STATE_KEY, { collapsed: state.collapsed, volume: state.volume });
 
   // ----- DOM (created once; never part of the swapped <main>) -----
   const root = document.createElement('div');
@@ -109,7 +109,7 @@ export function initPlayer() {
   const audio = new Audio();
   audio.preload = 'metadata';
   audio.volume = state.volume;
-  audio.muted = state.muted; // default: muted; never autoplay
+  audio.muted = true; // ALWAYS default muted on every page load; never autoplay
 
   let tracks = [];
   let index = 0;
@@ -162,6 +162,7 @@ export function initPlayer() {
     if (!tracks.length) return;
     index = ((i % tracks.length) + tracks.length) % tracks.length;
     const t = tracks[index];
+    root.dataset.error = 'false';
     titleEl.textContent = t.title;
     artistEl.textContent = t.artist || '';
     artistEl.hidden = !t.artist;
@@ -196,15 +197,15 @@ export function initPlayer() {
   async function togglePlay() {
     if (!tracks.length) return;
     if (audio.paused) {
-      // First deliberate play: leave mute behind and start the track.
+      // First deliberate play in this session: unmute and start playback.
       if (audio.muted || audio.volume === 0) {
         if (audio.volume === 0) audio.volume = 0.65;
         audio.muted = false;
-        state.muted = false;
         state.volume = audio.volume;
         saveState();
         renderVolume();
       }
+      root.dataset.error = 'false';
       try { await audio.play(); } catch { renderPlay(); }
     } else {
       audio.pause();
@@ -212,8 +213,19 @@ export function initPlayer() {
   }
 
   // ----- audio events -----
-  audio.addEventListener('play', renderPlay);
+  audio.addEventListener('play', () => { root.dataset.error = 'false'; renderPlay(); });
   audio.addEventListener('pause', renderPlay);
+  audio.addEventListener('error', () => {
+    root.dataset.error = 'true';
+    root.dataset.playing = 'false';
+    const cur = tracks[index];
+    const name = cur ? cur.title : '音频';
+    titleEl.textContent = name;
+    artistEl.textContent = '加载失败，请重试或切换下一首';
+    artistEl.hidden = false;
+    toggle.setAttribute('data-tip', name + ' · 加载失败');
+    renderPlay();
+  });
   audio.addEventListener('ended', () => {
     if (!tracks.length) return;
     if (tracks.length > 1) selectTrack(index + 1, true);
@@ -224,7 +236,6 @@ export function initPlayer() {
   audio.addEventListener('durationchange', renderTime);
   audio.addEventListener('volumechange', () => {
     state.volume = audio.volume;
-    state.muted = audio.muted;
     saveState();
     renderVolume();
   });
@@ -262,9 +273,12 @@ export function initPlayer() {
     requestAnimationFrame(() => { if (pos) { clampPos(); savePos(); } });
   }
 
-  // ----- free dragging with Pointer Events, clamped to the viewport -----
+  // ----- free dragging with rAF + translate3d + magnetic edge snap -----
   let pos = readPos();
   let drag = null;
+  let dragRaf = 0;
+  let dragDelta = { x: 0, y: 0 };
+  let snapTimer = 0;
   let suppressClickUntil = 0;
 
   function viewportSize() {
@@ -284,15 +298,23 @@ export function initPlayer() {
     root.style.top = pos.y + 'px';
     root.style.bottom = 'auto';
     root.style.right = 'auto';
+    root.style.transform = '';
   }
   function savePos() { if (pos) writeJSON(POS_KEY, pos); }
+  function clearSnap() {
+    if (snapTimer) { clearTimeout(snapTimer); snapTimer = 0; }
+    root.classList.remove('is-snapping');
+    root.style.transform = '';
+  }
   function resetPos() {
+    clearSnap();
     pos = null;
     removeKey(POS_KEY);
     root.style.left = '';
     root.style.top = '';
     root.style.bottom = '';
     root.style.right = '';
+    root.style.transform = '';
   }
   function readPos() {
     const raw = readJSON(POS_KEY);
@@ -300,6 +322,40 @@ export function initPlayer() {
     const x = Number(raw.x), y = Number(raw.y);
     if (!Number.isFinite(x) || !Number.isFinite(y)) { removeKey(POS_KEY); return null; }
     return { x, y };
+  }
+
+  function snapToEdge(curX, curY, width, height) {
+    const v = viewportSize();
+    const maxLeft = Math.max(0, v.w - width);
+    const maxTop = Math.max(0, v.h - height);
+    const marginX = Math.min(EDGE_MARGIN, maxLeft / 2);
+    const center = curX + width / 2;
+    const targetX = center < v.w / 2 ? marginX : Math.max(0, v.w - width - marginX);
+    const targetY = clamp(curY, Math.min(EDGE_MARGIN, maxTop), Math.max(0, maxTop - Math.min(EDGE_MARGIN, maxTop)));
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    pos = { x: targetX, y: targetY };
+    savePos();
+    if (reduce || (Math.abs(targetX - curX) < 1 && Math.abs(targetY - curY) < 1)) {
+      clearSnap();
+      writePos();
+      return;
+    }
+    const baseLeft = drag ? drag.left : curX;
+    const baseTop = drag ? drag.top : curY;
+    root.classList.add('is-snapping');
+    root.style.transform = `translate3d(${targetX - baseLeft}px, ${targetY - baseTop}px, 0)`;
+    if (snapTimer) clearTimeout(snapTimer);
+    snapTimer = setTimeout(() => {
+      snapTimer = 0;
+      root.classList.remove('is-snapping');
+      writePos();
+    }, 300);
+  }
+
+  function applyDragFrame() {
+    dragRaf = 0;
+    if (!drag || !drag.moved) return;
+    root.style.transform = `translate3d(${dragDelta.x}px, ${dragDelta.y}px, 0)`;
   }
 
   function onPointerDown(e) {
@@ -310,12 +366,11 @@ export function initPlayer() {
     if (target.closest('input, a, select, textarea')) return;
     if (!state.collapsed && target.closest('button')) return;
     if (state.collapsed && !target.closest('.mp-toggle')) return;
+    clearSnap();
     const r = root.getBoundingClientRect();
+    dragDelta = { x: 0, y: 0 };
     drag = { pointerId: e.pointerId, startX: e.clientX, startY: e.clientY,
       left: r.left, top: r.top, width: r.width, height: r.height, moved: false };
-    // Do not capture the pointer yet: capturing on pointerdown retargets the
-    // eventual click to the root, so buttons inside (the expand disc, play…)
-    // would never receive their click. Capture only once a real drag starts.
   }
   function onPointerMove(e) {
     if (!drag || e.pointerId !== drag.pointerId) return;
@@ -324,31 +379,36 @@ export function initPlayer() {
     if (!drag.moved) {
       if (Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
       drag.moved = true;
+      pos = { x: drag.left, y: drag.top };
+      writePos();
       root.classList.add('is-dragging');
       try { root.setPointerCapture(e.pointerId); } catch { /* synthetic pointers */ }
     }
     e.preventDefault();
     const v = viewportSize();
-    const x = clamp(drag.left + dx, 0, Math.max(0, v.w - drag.width));
-    const y = clamp(drag.top + dy, 0, Math.max(0, v.h - drag.height));
-    pos = { x, y };
-    writePos();
+    const clampedX = clamp(drag.left + dx, 0, Math.max(0, v.w - drag.width));
+    const clampedY = clamp(drag.top + dy, 0, Math.max(0, v.h - drag.height));
+    dragDelta.x = clampedX - drag.left;
+    dragDelta.y = clampedY - drag.top;
+    if (!dragRaf) dragRaf = requestAnimationFrame(applyDragFrame);
   }
   function onPointerUp(e) {
     if (!drag || (e && e.pointerId !== drag.pointerId)) return;
-    const moved = drag.moved;
-    drag = null;
+    if (dragRaf) { cancelAnimationFrame(dragRaf); dragRaf = 0; }
+    const active = drag;
+    const moved = active.moved;
     root.classList.remove('is-dragging');
     try { root.releasePointerCapture(e.pointerId); } catch { /* ignore */ }
     if (moved) {
-      savePos();
+      const curX = active.left + dragDelta.x;
+      const curY = active.top + dragDelta.y;
+      snapToEdge(curX, curY, active.width, active.height);
       suppressClickUntil = Date.now() + 350; // a drag must never trigger a click
     }
+    drag = null;
   }
 
   root.addEventListener('pointerdown', onPointerDown);
-  // Listen on window while a press is pending so drags keep tracking outside the
-  // player; a click without movement stays a normal click on the pressed button.
   window.addEventListener('pointermove', onPointerMove, { passive: false });
   window.addEventListener('pointerup', onPointerUp);
   window.addEventListener('pointercancel', onPointerUp);
@@ -361,8 +421,10 @@ export function initPlayer() {
     }
   }, true);
   root.addEventListener('dragstart', (e) => e.preventDefault());
+  // Reset position ONLY when double-clicking the drag grip handle (never on transport buttons).
   root.addEventListener('dblclick', (e) => {
-    if (e.target instanceof Element && e.target.closest('input')) return;
+    const target = e.target instanceof Element ? e.target : null;
+    if (!target || !target.closest('.mp-grip')) return;
     resetPos();
   });
 

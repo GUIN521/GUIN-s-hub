@@ -3,7 +3,8 @@
 // footer and music player DOM alive, updates title + URL via history.pushState.
 // Any failure falls back to a real navigation, so the site still works without JS.
 
-const EXCLUDED_PREFIXES = ['/admin', '/sea'];
+// Exclude dev admin route; production admin routes opt out via data-no-pjax or missing <main> fallback.
+const EXCLUDED_PREFIXES = ['/admin'];
 
 function isExcludedPath(pathname) {
   return EXCLUDED_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + '/'));

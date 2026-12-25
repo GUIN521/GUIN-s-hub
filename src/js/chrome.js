@@ -14,7 +14,7 @@ export function renderChrome() {
       '<span class="nav-pill" aria-hidden="true"></span>' +
       NAV.map(([href, label]) => '<a href="' + href + '" data-path="' + (href === '/' ? '/' : href.replace(/\/$/, '')) + '">' + label + '</a>').join('') +
       '</nav><button class="theme-toggle" aria-label="切换主题"><span class="knob"></span></button>' +
-      '</div>';
+      '</div><span class="nav-progress" aria-hidden="true"></span>';
   }
   const foot = document.querySelector('[data-footer]');
   if (foot) {

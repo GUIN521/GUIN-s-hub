@@ -42,10 +42,12 @@ body > .footer { position: relative; z-index: 1; }
 
 /* ---------- cursor spotlight + card border glow (desktop pointer only) ---------- */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .cards > .card { position: relative; }
+  .cards > .card,
+  .cards > [data-works-grid] > .card { position: relative; }
 
   /* A 1px border-shaped ring masked over the card; --mx / --my are set by ambient.js */
-  .cards > .card::before {
+  .cards > .card::before,
+  .cards > [data-works-grid] > .card::before {
     content: '';
     position: absolute;
     inset: 0;
@@ -64,7 +66,9 @@ body > .footer { position: relative; z-index: 1; }
     pointer-events: none;
   }
   .cards > .card:hover::before,
-  .cards > .card:focus-within::before { opacity: 1; }
+  .cards > .card:focus-within::before,
+  .cards > [data-works-grid] > .card:hover::before,
+  .cards > [data-works-grid] > .card:focus-within::before { opacity: 1; }
 }
 
 /* ---------- background parallax (desktop pointer only) ---------- */

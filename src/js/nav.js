@@ -331,4 +331,30 @@ export function initNav() {
       if (!rafId) syncPill({ instant: true });
     }).catch(() => {});
   }
+
+  // Scroll progress hairline pinned to bottom of sticky nav (GPU scaleX only).
+  const progressBar = document.querySelector('.nav-progress');
+  if (progressBar) {
+    let pRaf = 0;
+    const updateProgress = () => {
+      pRaf = 0;
+      const doc = document.documentElement;
+      const maxScroll = Math.max(0, doc.scrollHeight - window.innerHeight);
+      if (maxScroll < 80) {
+        progressBar.style.setProperty('--scroll-progress', '0');
+        progressBar.classList.remove('is-active');
+        return;
+      }
+      const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      progressBar.style.setProperty('--scroll-progress', ratio.toFixed(4));
+      progressBar.classList.toggle('is-active', window.scrollY > 4);
+    };
+    const scheduleProgress = () => {
+      if (!pRaf) pRaf = requestAnimationFrame(updateProgress);
+    };
+    window.addEventListener('scroll', scheduleProgress, { passive: true });
+    window.addEventListener('resize', scheduleProgress, { passive: true });
+    window.addEventListener('guinsoo:pjax', () => requestAnimationFrame(updateProgress));
+    updateProgress();
+  }
 }

@@ -12,7 +12,9 @@ export function mountArticle({ meta, md }, purify) {
       const btn = document.createElement('button');
       btn.className = 'copy-btn'; btn.type = 'button'; btn.textContent = '复制';
       btn.addEventListener('click', async () => {
-        try { await navigator.clipboard.writeText(pre.innerText.replace(/^复制\n?/, '')); btn.textContent = '已复制'; }
+        const codeEl = pre.querySelector('code');
+        const text = codeEl ? codeEl.textContent : pre.innerText.replace(/\n?复制$/, '');
+        try { await navigator.clipboard.writeText(text || ''); btn.textContent = '已复制'; }
         catch { btn.textContent = '复制失败'; }
         setTimeout(() => { btn.textContent = '复制'; }, 1500);
       });

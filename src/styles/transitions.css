@@ -105,3 +105,27 @@ html {
     animation: none !important;
   }
 }
+
+/* Circular reveal during theme toggle: snapshot the entire viewport as root only. */
+:root[data-theme-transition='circle'] main,
+:root[data-theme-transition='circle'] .nav,
+:root[data-theme-transition='circle'] .music-player,
+:root[data-theme-transition='circle'] body.page-about::before,
+:root[data-theme-transition='circle'] .about-eri,
+:root[data-theme-transition='circle'] .about-light-lines,
+:root[data-theme-transition='circle'] body.page-works::before,
+:root[data-theme-transition='circle'] body.page-works::after,
+:root[data-theme-transition='circle'] body.page-blog::before,
+:root[data-theme-transition='circle'] body.page-blog::after,
+:root[data-theme-transition='circle'] .page-boats {
+  view-transition-name: none;
+}
+
+:root[data-theme-transition='circle']::view-transition-old(root),
+:root[data-theme-transition='circle']::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+:root[data-theme-transition='circle']::view-transition-old(root) { z-index: 1; }
+:root[data-theme-transition='circle']::view-transition-new(root) { z-index: 2; }

@@ -1,9 +1,18 @@
 // P8: wire front pages to real DB content (settings/profile/posts/experiences/skills/projects/friends).
-import DOMPurify from 'dompurify';
-import { createRenderer } from './markdown.js';
+// Markdown pipeline (marked + highlight.js + DOMPurify, ~260 kB) is lazy-loaded only when /about/ renders bio_md.
 import { esc, safeUrl, getSettings, getProfile, getPostsIndex, getTable } from './data.js';
 import { iconFor } from './icons.js';
-const render = createRenderer(DOMPurify);
+
+let _mdRendererPromise = null;
+async function getMdRenderer() {
+  if (!_mdRendererPromise) {
+    _mdRendererPromise = Promise.all([import('dompurify'), import('./markdown.js')]).then(
+      ([dp, md]) => md.createRenderer(dp.default || dp),
+    );
+  }
+  return _mdRendererPromise;
+}
+
 // Email entries are never rendered (no contact button on the site); any other kind without an icon shows its name.
 function socialHtml(socials) {
   return (socials || []).filter((s) => s && s.kind !== 'email' && s.url).map((s) => {
@@ -30,7 +39,14 @@ export async function initFront() {
     const em = document.querySelector('[data-latest-empty]'); if (em) em.hidden = posts.length !== 0;
   }
   const bio = document.querySelector('[data-bio]');
-  if (bio && profile) bio.innerHTML = profile.bio_md ? render(profile.bio_md).html : '<p class="muted">简介待填写。</p>';
+  if (bio && profile) {
+    if (profile.bio_md) {
+      const render = await getMdRenderer();
+      bio.innerHTML = render(profile.bio_md).html;
+    } else {
+      bio.innerHTML = '<p class="muted">简介待填写。</p>';
+    }
+  }
   const tl = document.querySelector('[data-timeline]');
   if (tl) {
     const ex = await getTable('experiences', 'sort');

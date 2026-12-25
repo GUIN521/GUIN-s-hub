@@ -284,11 +284,11 @@ export function initAmbient() {
       par.ty = ((e.clientY / Math.max(1, H)) * 2 - 1) * PARALLAX_RANGE;
     }
 
-    // CSS vars used by the masked border ring on .cards > .card
+    // CSS vars used by the masked border ring on .cards .card
     // Leave the hover-only card ring alone while scrolling through cards.
     if (scrolling) return;
     const target = e.target instanceof Element ? e.target : null;
-    const card = target ? target.closest('.cards > .card') : null;
+    const card = target ? target.closest('.cards > .card, .cards > [data-works-grid] > .card') : null;
     if (card) {
       const r = card.getBoundingClientRect();
       card.style.setProperty('--mx', (e.clientX - r.left).toFixed(1) + 'px');
@@ -376,7 +376,7 @@ export function initAmbient() {
 
   function revealCards(main) {
     if (!main || reduced) return;
-    const cards = main.querySelectorAll('.cards > .card');
+    const cards = main.querySelectorAll('.cards > .card, .cards > [data-works-grid] > .card');
     cards.forEach((el, i) => scheduleReveal(el, i));
   }
 

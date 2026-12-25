@@ -4,6 +4,7 @@ import { readFileSync, existsSync } from 'node:fs';
 
 // SSG-generated pages (generated/manifest.json) join the multi-page build. blog/_dev/ is a dev-only fixture and is not built.
 const generated = existsSync('generated/manifest.json') ? JSON.parse(readFileSync('generated/manifest.json', 'utf8')) : [];
+const hasGen = (rel) => generated.includes(rel);
 // In production the admin panel is served from ADMIN_BASE instead of the obvious /admin/ (dev keeps /admin/).
 const ADMIN_BASE = (process.env.ADMIN_BASE || 'sea').replace(/^\/+|\/+$/g, '');
 export default defineConfig({
@@ -42,6 +43,10 @@ export default defineConfig({
         links: resolve(process.cwd(), 'links/index.html'),
         nf: resolve(process.cwd(), '404.html'),
         admin: resolve(process.cwd(), 'admin/index.html'),
+        ...(hasGen('blog/index.html') ? {} : { blogShell: resolve(process.cwd(), 'blog/index.html') }),
+        ...(hasGen('blog/archive/index.html') ? {} : { blogArchiveShell: resolve(process.cwd(), 'blog/archive/index.html') }),
+        ...(hasGen('blog/category/index.html') ? {} : { blogCategoryShell: resolve(process.cwd(), 'blog/category/index.html') }),
+        ...(hasGen('blog/tag/index.html') ? {} : { blogTagShell: resolve(process.cwd(), 'blog/tag/index.html') }),
         ...Object.fromEntries(generated.map((rel, i) => ['g' + i, resolve(process.cwd(), 'generated', rel)])),
       },
     },

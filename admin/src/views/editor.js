@@ -4,7 +4,10 @@ import DOMPurify from 'dompurify';
 import { createRenderer } from '../../../src/js/markdown.js';
 import { esc, toast } from '../crud.js';
 import { fld, POST_STATUS, label } from '../labels.js';
+
 const render = createRenderer(DOMPurify);
+const SAFE_SLUG = /^[\p{L}\p{N}_-]+$/u;
+
 export async function renderEditor(out, id) {
   const [cats, tags, post, pt] = await Promise.all([
     supabase.from('categories').select('*').order('sort'),
@@ -18,8 +21,19 @@ export async function renderEditor(out, id) {
   let pid = id;
   let saving = false;
   let waitToken = 0;
+  let leftRoute = false;
+
+  const stopPolling = () => {
+    leftRoute = true;
+    waitToken += 1;
+    window.removeEventListener('hashchange', stopPolling);
+  };
+  window.addEventListener('hashchange', stopPolling);
+
+  const isAlive = () => !leftRoute && out.isConnected && Boolean(out.querySelector('[data-md]'));
+
   const draw = () => {
-    out.innerHTML = '<section class="panel"><h2>' + (pid ? '编辑文章' : '写新文章') + ' <span class="chip">' + esc(label(POST_STATUS, m.status)) + '</span></h2>' +
+    out.innerHTML = '<section class="panel"><h2 data-editor-heading>' + (pid ? '编辑文章' : '写新文章') + ' <span class="chip" data-status-chip>' + esc(label(POST_STATUS, m.status)) + '</span></h2>' +
       '<form data-meta class="editor-meta">' +
       fld('标题', '<input name="title" value="' + esc(m.title) + '" required placeholder="文章的题目">', '显示在文章页最上方和博客列表里。') +
       fld('网址别名', '<input name="slug" value="' + esc(m.slug) + '" required placeholder="my-first-post">', '文章链接里 /blog/ 后面的一段。只用英文、数字和连字符，每篇文章都不能重复。') +
@@ -38,63 +52,124 @@ export async function renderEditor(out, id) {
       '<div class="editor-actions"><button class="btn" data-draft>存草稿</button> <button class="btn" data-publish>发布</button> <button class="btn danger" data-unpublish>下架</button> <a class="btn" href="#/posts">返回文章列表</a></div>' +
       '<p class="hint">存草稿：只有后台能看到。发布：文章出现在网站上，网站自动更新。下架：文章从网站上撤下，内容保留，以后可以再发布。工具栏的「插入图片」会先上传图片，再帮你把图片写进正文。</p>' +
       '</section>';
+
+    const form = out.querySelector('[data-meta]');
     const ta = out.querySelector('[data-md]');
     const pv = out.querySelector('[data-preview]');
+    const headingEl = out.querySelector('[data-editor-heading]');
+    const actionBtns = Array.from(out.querySelectorAll('[data-draft],[data-publish],[data-unpublish]'));
+
+    const updateHeaderStatus = () => {
+      if (!headingEl) return;
+      headingEl.innerHTML = (pid ? '编辑文章' : '写新文章') + ' <span class="chip" data-status-chip>' + esc(label(POST_STATUS, m.status)) + '</span>';
+    };
+
     const preview = () => { pv.innerHTML = render(ta.value).html; };
     preview();
     let deb; ta.addEventListener('input', () => { clearTimeout(deb); deb = setTimeout(preview, 200); });
-    out.querySelectorAll('[data-sn]').forEach((b) => b.addEventListener('click', () => {
-      const s = ta.selectionStart, e = ta.selectionEnd;
-      ta.value = ta.value.slice(0, s) + b.dataset.sn + ta.value.slice(e);
-      ta.focus(); preview();
-    }));
+
+    const insertAtCursor = (snippet) => {
+      const s = Number.isInteger(ta.selectionStart) ? ta.selectionStart : ta.value.length;
+      const e = Number.isInteger(ta.selectionEnd) ? ta.selectionEnd : ta.value.length;
+      ta.value = ta.value.slice(0, s) + snippet + ta.value.slice(e);
+      const pos = s + snippet.length;
+      ta.focus();
+      try { ta.setSelectionRange(pos, pos); } catch { /* ignore */ }
+      preview();
+    };
+
+    out.querySelectorAll('[data-sn]').forEach((b) => b.addEventListener('click', () => insertAtCursor(b.dataset.sn)));
     out.querySelector('[data-img]').addEventListener('click', () => out.querySelector('[data-imgfile]').click());
     out.querySelector('[data-imgfile]').addEventListener('change', async (e) => {
       const f = e.target.files[0]; if (!f) return;
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(f.type)) return toast('仅支持 jpg / png / webp 图片', 'err');
       if (f.size > 2097152) return toast('图片需 ≤2MB', 'err');
       const path = Date.now() + '-' + f.name.replace(/[^\w.\-]/g, '_');
       const { error } = await supabase.storage.from('post-images').upload(path, f, { contentType: f.type });
+      e.target.value = '';
       if (error) return toast('上传失败：' + error.message, 'err');
       const url = supabase.storage.from('post-images').getPublicUrl(path).data.publicUrl;
-      ta.value += '\n![image](' + url + ')\n'; preview(); toast('图片已插入', 'ok');
+      insertAtCursor('\n![image](' + url + ')\n');
+      toast('图片已插入', 'ok');
     });
+
     // After publishing, the site is rebuilt in the background (~30-60s).
-    // Poll the build status so the editor can tell the user when it is really done.
+    // Poll the build status and stop immediately if the admin navigates away.
     const waitForBuild = async (token, buildId) => {
-      // GitHub needs a few seconds to register the dispatched workflow run.
-      await new Promise((r) => setTimeout(r, 12000));
-      for (let i = 0; i < 30 && token === waitToken; i++) {
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+      await sleep(12000);
+      for (let i = 0; i < 30 && token === waitToken && isAlive(); i++) {
         const { data, error } = await supabase.functions.invoke('build-status', { body: buildId ? { build_id: buildId } : {} });
-        if (token !== waitToken) return;
+        if (token !== waitToken || !isAlive()) return;
         if (!error && data) {
           if (data.status === 'success') { toast('网站已更新，刷新前台页面即可看到', 'ok'); return; }
           if (data.status === 'failed') { toast('网站更新失败，请到「更新记录」查看原因', 'err'); return; }
         }
-        await new Promise((r) => setTimeout(r, 3000));
+        await sleep(3000);
       }
-      if (token === waitToken) toast('网站还在更新，稍后到「更新记录」点「刷新结果」', 'ok');
+      if (token === waitToken && isAlive()) toast('网站还在更新，稍后到「更新记录」点「刷新结果」', 'ok');
     };
+
+    const setSaving = (on) => {
+      saving = on;
+      actionBtns.forEach((b) => { b.disabled = on; });
+    };
+
     const save = async (status) => {
       if (saving) return;
-      saving = true;
+      if (form && !form.reportValidity()) return;
+      const fd = new FormData(form);
+      const title = String(fd.get('title') || '').trim();
+      const slugVal = String(fd.get('slug') || '').trim();
+      if (!title) return toast('请填写标题', 'err');
+      if (!slugVal || !SAFE_SLUG.test(slugVal)) return toast('网址别名只能包含字母、数字、下划线或连字符，不能含空格或斜杠', 'err');
+
+      let publishedAt = null;
+      const rawPub = String(fd.get('published_at') || '').trim();
+      if (rawPub) {
+        const parsed = new Date(rawPub);
+        if (Number.isNaN(parsed.getTime())) return toast('发布时间格式无效', 'err');
+        publishedAt = parsed.toISOString();
+      } else if (status === 'published') {
+        publishedAt = new Date().toISOString();
+      }
+
+      setSaving(true);
       try {
-        const fd = new FormData(out.querySelector('[data-meta]'));
-        m.title = fd.get('title'); m.slug = fd.get('slug'); m.excerpt = fd.get('excerpt');
-        m.category_id = fd.get('category_id') || null; m.cover_url = fd.get('cover_url') || null;
-        m.is_pinned = fd.has('is_pinned'); m.content_md = ta.value;
-        m.published_at = fd.get('published_at') ? new Date(fd.get('published_at')).toISOString() : null;
+        m.title = title;
+        m.slug = slugVal;
+        m.excerpt = String(fd.get('excerpt') || '').trim();
+        m.category_id = fd.get('category_id') || null;
+        m.cover_url = String(fd.get('cover_url') || '').trim() || null;
+        m.is_pinned = fd.has('is_pinned');
+        m.content_md = ta.value;
+        m.published_at = publishedAt;
         m.status = status;
-        if (status === 'published' && !m.published_at) m.published_at = new Date().toISOString();
-        selTags = Array.from(out.querySelector('[name=tags]').selectedOptions).map((o) => o.value);
-        const payload = { title: m.title, slug: m.slug, excerpt: m.excerpt, content_md: m.content_md, cover_url: m.cover_url, category_id: m.category_id, is_pinned: m.is_pinned, published_at: m.published_at, status: m.status };
-        const q = pid ? supabase.from('posts').update(payload).eq('id', pid) : supabase.from('posts').insert(payload).select();
+
+        const nextTags = Array.from(out.querySelector('[name=tags]').selectedOptions).map((o) => o.value);
+        const payload = {
+          title: m.title, slug: m.slug, excerpt: m.excerpt, content_md: m.content_md,
+          cover_url: m.cover_url, category_id: m.category_id, is_pinned: m.is_pinned,
+          published_at: m.published_at, status: m.status,
+        };
+        const q = pid ? supabase.from('posts').update(payload).eq('id', pid).select() : supabase.from('posts').insert(payload).select();
         const { data, error } = await q;
         if (error) return toast('保存失败：' + error.message, 'err');
-        if (!pid) pid = data[0].id;
-        await supabase.from('post_tags').delete().eq('post_id', pid);
-        if (selTags.length) await supabase.from('post_tags').insert(selTags.map((t) => ({ post_id: pid, tag_id: t })));
+        if (!pid && data && data[0]) pid = data[0].id;
+
+        const delRes = await supabase.from('post_tags').delete().eq('post_id', pid);
+        if (delRes.error) return toast('文章已保存，但清理旧标签失败：' + delRes.error.message, 'err');
+        if (nextTags.length) {
+          const insRes = await supabase.from('post_tags').insert(nextTags.map((t) => ({ post_id: pid, tag_id: t })));
+          if (insRes.error) return toast('文章已保存，但保存标签失败：' + insRes.error.message, 'err');
+        }
+        selTags = nextTags;
+
+        const pubInput = out.querySelector('[name="published_at"]');
+        if (pubInput && m.published_at && !rawPub) pubInput.value = String(m.published_at).slice(0, 16);
+        updateHeaderStatus();
+
         if (status === 'published' || status === 'unpublished') {
-          // rebuild expects publish/unpublish (not the post status published/unpublished)
           const trigger = status === 'published' ? 'publish' : 'unpublish';
           const { data: fnData, error: fnErr } = await supabase.functions.invoke('rebuild', { body: { trigger } });
           if (fnErr) {
@@ -108,11 +183,11 @@ export async function renderEditor(out, id) {
           waitToken += 1;
           toast('草稿已保存', 'ok');
         }
-        draw();
       } finally {
-        saving = false;
+        setSaving(false);
       }
     };
+
     out.querySelector('[data-draft]').addEventListener('click', () => save('draft'));
     out.querySelector('[data-publish]').addEventListener('click', () => save('published'));
     out.querySelector('[data-unpublish]').addEventListener('click', () => save('unpublished'));
