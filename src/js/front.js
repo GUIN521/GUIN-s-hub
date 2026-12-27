@@ -65,7 +65,10 @@ export async function initFront() {
     wg.innerHTML = projects.map((p) => {
       const demo = safeUrl(p.demo_url);
       const src = safeUrl(p.source_url);
-      return '<article class="card" data-item data-cat="' + esc(p.slug) + '" data-tags="' + esc((p.tech_tags || []).join(' ')) + '"><div class="work-cover">' + esc((p.title || 'G')[0]) + '</div><h3>' + esc(p.title) + '</h3><p>' + esc(p.summary) + '</p><div class="work-tags">' + (p.tech_tags || []).map((t) => '<span class="chip">' + esc(t) + '</span>').join('') + '</div><div class="work-links">' + (demo ? '<a class="btn" href="' + esc(demo) + '" target="_blank" rel="noopener noreferrer">在线预览</a>' : '') + (src ? '<a class="btn" href="' + esc(src) + '" target="_blank" rel="noopener noreferrer">源码</a>' : '') + '</div></article>';
+      const tags = p.tech_tags || [];
+      const tagsHtml = tags.length ? '<div class="work-tags">' + tags.map((t) => '<span class="chip">' + esc(t) + '</span>').join('') + '</div>' : '';
+      const linksHtml = (demo || src) ? '<div class="work-links">' + (demo ? '<a class="btn" href="' + esc(demo) + '" target="_blank" rel="noopener noreferrer">在线预览</a>' : '') + (src ? '<a class="btn" href="' + esc(src) + '" target="_blank" rel="noopener noreferrer">源码</a>' : '') + '</div>' : '';
+      return '<article class="card" data-item data-cat="' + esc(p.slug) + '" data-tags="' + esc(tags.join(' ')) + '"><h3>' + esc(p.title) + '</h3><p>' + esc(p.summary) + '</p>' + tagsHtml + linksHtml + '</article>';
     }).join('');
     // Filter chips: one per technology actually used by the published projects (most used first), so every chip has matches.
     const used = new Map();
