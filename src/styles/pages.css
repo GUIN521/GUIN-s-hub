@@ -91,36 +91,29 @@ body.page-blog::after { content: ''; position: fixed; inset: 64px 0 0; z-index: 
 .filter-bar input { min-height: 44px; margin-left: auto; background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: var(--radius-pill); padding: 6px 14px; font-size: 14px; min-width: 180px; }
 .filter-meta { color: var(--text-sub); font-size: 13px; margin-bottom: var(--space-2); }
 /* works */
-.page-works .cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
-.page-works .card { padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); transition: border-color var(--dur-fast); }
-.page-works .card h3 { margin: 0 0 var(--space-1); font-size: 19px; line-height: 1.5; }
-.page-works .card p { margin: 0; color: var(--text-sub); font-size: 14px; line-height: 1.8; }
-.page-works .card:focus-within { border-color: color-mix(in srgb, var(--accent) 35%, var(--border)); }
 .work-tags { display: flex; gap: 6px; flex-wrap: wrap; margin: var(--space-2) 0; }
 .page-works .card .work-tags { margin: var(--space-2) 0 0; }
 .work-tags .chip { font-size: 12px; padding: 2px 10px; }
 .work-links { display: flex; gap: var(--space-1); margin-top: var(--space-2); }
 .work-links .btn[disabled] { opacity: .45; cursor: not-allowed; }
 .grow-card { border: 1px dashed var(--border); border-radius: var(--radius-card); padding: var(--space-3); display: flex; align-items: center; justify-content: center; color: var(--text-sub); min-height: 96px; text-align: center; }
-@media (max-width: 768px) {
-  .page-works .cards { gap: var(--space-2); }
-  .page-works .card { padding: 16px; }
-}
 
 /* links / 404 */
 .nf { text-align: center; padding: 16vh 0; }
 .nf h1 { font-family: var(--font-serif); font-size: 40px; }
 .nf p { color: var(--text-sub); }
 
-/* Blog list cards — frosted glass (index / archive / category / tag).
-   The shared listPage template renders <div class="cards"><article class="card">…
-   Scoped to .page-blog so home / works / friends cards keep their own look. */
-.page-blog .cards {
+/* Blog & works list cards — frosted glass (index / archive / category / tag / works).
+   The shared listPage template renders <div class="cards"><article class="card">…;
+   works cards sit inside the display:contents [data-works-grid] wrapper. */
+.page-blog .cards,
+.page-works .cards {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
 }
-.page-blog .cards > .card {
+.page-blog .cards > .card,
+.page-works .cards .card {
   /* Dark glass is the default; the light block below only swaps these tokens. */
   --glass-bg: rgba(26, 30, 36, .56);
   --glass-bg-solid: rgba(26, 30, 36, .9);
@@ -138,7 +131,8 @@ body.page-blog::after { content: ''; position: fixed; inset: 64px 0 0; z-index: 
   box-shadow: var(--glass-shadow), var(--glass-highlight);
   transition: border-color var(--dur-med) ease, box-shadow var(--dur-med) ease;
 }
-:root[data-theme='light'] .page-blog .cards > .card {
+:root[data-theme='light'] .page-blog .cards > .card,
+:root[data-theme='light'] .page-works .cards .card {
   --glass-bg: rgba(255, 255, 255, .56);
   --glass-bg-solid: rgba(255, 255, 255, .86);
   --glass-border: rgba(0, 0, 0, .08);
@@ -150,7 +144,8 @@ body.page-blog::after { content: ''; position: fixed; inset: 64px 0 0; z-index: 
 /* Follow the OS preference only while no explicit data-theme is set; the manual
    theme toggle writes data-theme and therefore always wins. */
 @media (prefers-color-scheme: light) {
-  :root:not([data-theme]) .page-blog .cards > .card {
+  :root:not([data-theme]) .page-blog .cards > .card,
+  :root:not([data-theme]) .page-works .cards .card {
     --glass-bg: rgba(255, 255, 255, .56);
     --glass-bg-solid: rgba(255, 255, 255, .86);
     --glass-border: rgba(0, 0, 0, .08);
@@ -161,23 +156,29 @@ body.page-blog::after { content: ''; position: fixed; inset: 64px 0 0; z-index: 
   }
 }
 @media (hover: hover) and (pointer: fine) {
-  .page-blog .cards > .card:hover {
+  .page-blog .cards > .card:hover,
+  .page-works .cards .card:hover {
     border-color: var(--glass-border-hover);
     box-shadow: var(--glass-shadow-hover), var(--glass-highlight);
   }
 }
-.page-blog .cards > .card:focus-within { border-color: var(--glass-border-hover); }
+.page-blog .cards > .card:focus-within,
+.page-works .cards .card:focus-within { border-color: var(--glass-border-hover); }
 /* No backdrop-filter (older browsers): fall back to a more opaque solid tint. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .page-blog .cards > .card { background: var(--glass-bg-solid); }
+  .page-blog .cards > .card,
+  .page-works .cards .card { background: var(--glass-bg-solid); }
 }
-.page-blog .cards > .card h3 { margin: 0 0 var(--space-1); font-size: 19px; line-height: 1.5; }
-.page-blog .cards > .card p { margin: 0; color: var(--text-sub); font-size: 14px; }
+.page-blog .cards > .card h3,
+.page-works .cards .card h3 { margin: 0 0 var(--space-1); font-size: 19px; line-height: 1.5; }
+.page-blog .cards > .card p,
+.page-works .cards .card p { margin: 0; color: var(--text-sub); font-size: 14px; }
 .page-blog .cards > .card .meta { margin-top: var(--space-2); font-size: 13px; }
 @media (max-width: 768px) {
-  .page-blog .cards { gap: var(--space-2); }
-  .page-blog .cards > .card { padding: 16px 18px; }
-  .page-blog .cards > .card { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--glass-bg-solid); }
+  .page-blog .cards,
+  .page-works .cards { gap: var(--space-2); }
+  .page-blog .cards > .card,
+  .page-works .cards .card { padding: 16px 18px; -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--glass-bg-solid); }
 }
 
 /* Friends — avatar + name + one-line intro. */
