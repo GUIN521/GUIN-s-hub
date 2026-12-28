@@ -4,6 +4,9 @@
 .side a { color: var(--text-sub); padding: 6px 10px; border-radius: 8px; font-size: 14px; }
 .side a:hover { color: var(--text); text-decoration: none; background: var(--surface); }
 .side a.active { color: var(--accent); background: var(--surface); }
+/* The sidebar wordmark shares .brand with the front nav; keep the admin's original size so front
+   nav brand sizing (30px) never leaks into the 220/180px sidebar. */
+.side .brand { font-size: 24px; line-height: 1.8; letter-spacing: normal; }
 .main { min-width: 0; padding: var(--space-3); }
 .topbar { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2); margin-bottom: var(--space-3); }
 .muted { color: var(--text-sub); }
