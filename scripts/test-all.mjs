@@ -1,6 +1,6 @@
 // P7 consolidated suite runner.
 import { spawn } from 'node:child_process';
-const tests = ['test-markdown', 'test-article', 'test-db', 'test-admin', 'test-coords', 'test-storage', 'test-posts', 'test-ssg', 'test-security', 'smoke'];
+const tests = ['test-markdown', 'test-article', 'test-cursor-fx', 'test-db', 'test-admin', 'test-coords', 'test-storage', 'test-posts', 'test-ssg', 'test-security', 'smoke'];
 let fail = 0;
 for (const t of tests) {
   const code = await new Promise((res) => {

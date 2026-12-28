@@ -7,6 +7,7 @@ import { initTaxonomy } from './taxonomy.js';
 import { initPostPage } from './post-page.js';
 import { initPlayer } from './player.js';
 import { initReveal } from './reveal.js';
+import { initCursorFx } from './cursor-fx.js';
 import { initPjax } from './pjax.js';
 
 // Everything that depends on the current <main> goes through here. PJAX calls it
@@ -24,6 +25,7 @@ initNav();
 initPlayer();
 enhanceMain();
 initReveal();
+initCursorFx();
 initPjax(enhanceMain);
 
 const year = document.querySelector('[data-year]');
