@@ -197,7 +197,7 @@ export function initPjax(onEnhance) {
     const nav = body.querySelector(':scope > [data-nav]');
     const footer = body.querySelector(':scope > [data-footer]');
     const player = document.getElementById('music-player');
-    // Runtime-created fixed layers (e.g. the ambient particle canvas) opt out of the swap.
+    // Runtime-created fixed layers marked data-pjax-persist opt out of the swap.
     const persistent = Array.from(body.children).filter((el) => el.hasAttribute('data-pjax-persist'));
     const fragment = document.createDocumentFragment();
     for (const node of Array.from(nextBody.children)) {

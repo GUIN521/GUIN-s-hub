@@ -51,3 +51,10 @@
 .steps { padding-left: 20px; line-height: 2; margin: 0; }
 .filter-bar { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; margin: var(--space-3) 0; }
 .filter-bar input { min-width: 200px; }
+/* 网站设置 → 首页配置：海洋坐标面板（当前坐标 / 实时预览 / 行内校验提示） */
+.coords-panel { margin-bottom: var(--space-3); }
+.coords-panel h3 { margin: 0 0 var(--space-2); }
+.coords-current-line { margin: 0 0 var(--space-2); }
+.coords-text { font-family: var(--font-mono); font-weight: 600; }
+.coords-preview { margin-top: var(--space-2); padding: 10px 12px; background: var(--bg-top); border: 1px solid var(--border); border-radius: 8px; }
+.err-text { margin: var(--space-1) 0 0; color: var(--err); font-size: 13px; }

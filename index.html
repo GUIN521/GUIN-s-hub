@@ -5,11 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Guinsoo · 海的那边是什么</title>
   <link rel="icon" type="image/png" href="/favicon.png" />
+  <!-- The hero title "Guinsoo" renders in the heading font; its Latin chunk is tiny, so fetch it in
+     parallel with the CSS instead of waiting for the first layout pass. -->
+  <link rel="preload" href="/assets/fonts/ma-shan-zheng/v18/9f1cc7.woff2" as="font" type="font/woff2" crossorigin />
   <script>(function(){try{var t=localStorage.getItem('guinsoo-theme');if(t!=='light'&&t!=='dark')t='dark';document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='dark';}})();</script>
   <link rel="stylesheet" href="/src/styles/tokens.css" />
   <link rel="stylesheet" href="/src/styles/base.css" />
   <link rel="stylesheet" href="/src/styles/home.css" />
-  <link rel="stylesheet" href="/src/styles/water.css" />
 </head>
 <body>
   <div data-nav></div>
@@ -38,12 +40,36 @@
       <img class="eren only-dark" src="/assets/eren-lines.png" alt="艾伦线稿 · 致敬《进击的巨人》">
       <span class="moon only-dark" aria-hidden="true"></span>
       <span class="sun only-light" aria-hidden="true"></span>
-      <span class="lighthouse" aria-hidden="true"></span>
+      <!-- Sea: three irregular wave layers drawn as inline SVG (far → near), a haze band and a light path
+           under the moon / sun. Pure CSS + SVG, no script; see the scene block in src/styles/home.css. -->
+      <div class="ocean" aria-hidden="true">
+        <div class="ocean-haze"></div>
+        <div class="layer layer-far">
+          <svg class="wave" viewBox="0 0 1440 20" preserveAspectRatio="none" focusable="false">
+            <path class="fill" d="M0 10 C 40 10 70 8 110 9 S 180 13 230 11 S 300 7 350 10 S 420 12 480 9 S 560 7 610 10 S 690 13 740 11 S 820 8 870 9 S 950 12 1000 10 S 1080 7 1130 9 S 1210 12 1260 11 S 1340 9 1390 10 S 1420 10 1440 10 V20 H0 Z"/>
+          </svg>
+        </div>
+        <div class="layer layer-mid">
+          <svg class="wave" viewBox="0 0 1440 34" preserveAspectRatio="none" focusable="false">
+            <defs><linearGradient id="sea-mid" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="34"><stop offset="0" style="stop-color: var(--w-far)"/><stop offset="1" style="stop-color: var(--w-mid)"/></linearGradient></defs>
+            <path fill="url(#sea-mid)" d="M0 17 C 60 17 100 12 160 14 S 250 23 320 20 S 400 10 480 14 S 590 25 670 21 S 760 11 840 13 S 960 24 1040 20 S 1140 12 1220 15 S 1340 21 1400 18 S 1420 17 1440 17 V34 H0 Z"/>
+            <path class="crest" d="M0 17 C 60 17 100 12 160 14 S 250 23 320 20 S 400 10 480 14 S 590 25 670 21 S 760 11 840 13 S 960 24 1040 20 S 1140 12 1220 15 S 1340 21 1400 18 S 1420 17 1440 17"/>
+          </svg>
+        </div>
+        <div class="ocean-light"></div>
+        <div class="layer layer-near">
+          <svg class="wave" viewBox="0 0 1440 120" preserveAspectRatio="none" focusable="false">
+            <defs><linearGradient id="sea-near" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="120"><stop offset="0" style="stop-color: var(--w-mid)"/><stop offset=".6" style="stop-color: var(--w-near)"/><stop offset="1" style="stop-color: var(--w-near-deep)"/></linearGradient></defs>
+            <path fill="url(#sea-near)" d="M0 28 C 90 28 150 18 230 22 S 350 42 450 36 S 570 16 670 20 S 810 46 910 38 S 1040 14 1140 20 S 1300 36 1380 30 S 1420 28 1440 28 V120 H0 Z"/>
+            <path class="crest" d="M0 28 C 90 28 150 18 230 22 S 350 42 450 36 S 570 16 670 20 S 810 46 910 38 S 1040 14 1140 20 S 1300 36 1380 30 S 1420 28 1440 28"/>
+            <path class="crest faint" d="M0 52 C 120 52 180 46 260 50 S 380 60 480 56 S 600 44 700 48 S 830 62 930 57 S 1060 46 1160 50 S 1320 58 1440 52"/>
+            <path class="crest fainter" d="M0 80 C 100 80 160 72 240 76 S 370 90 470 84 S 590 70 690 75 S 820 92 920 86 S 1050 70 1150 76 S 1310 88 1440 80"/>
+            <path class="crest faintest" d="M0 108 C 80 108 140 98 220 102 S 350 118 450 112 S 580 96 680 102 S 810 120 910 112 S 1040 96 1140 102 S 1300 116 1440 108"/>
+          </svg>
+        </div>
+      </div>
       <span class="ship s1" aria-hidden="true"></span><span class="ship s2" aria-hidden="true"></span>
-      <div class="horizon" aria-hidden="true"></div>
-      <div class="sea" aria-hidden="true"></div>
-      <span class="coords">N28°41′ E115°49′ · 夜航日志</span>
-      <div class="ruler" aria-hidden="true"><span>0m</span><span>-20m</span><span>-40m</span></div>
+      <span class="coords" data-coords></span>
     </div>
     <section class="wrap">
       <div class="section-title"><h2>最新日志</h2><a href="/blog/">查看全部 →</a></div>

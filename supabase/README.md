@@ -12,8 +12,10 @@ SQL Editor 依次粘贴执行：
 4. migrations/0004_seed.sql
 5. migrations/0005_grants.sql（基础表权限；缺它 anon 读会报 permission denied for table）
 6. migrations/0006_songs.sql（音乐播放器的歌曲表、手机端上传用的 music 存储桶与权限）
+7. migrations/0007_harden_admin_users.sql（收回 admin_users 表的多余写权限）
+8. migrations/0008_ocean_coords.sql（首页海洋坐标存进 site_settings，带范围约束；后台「网站设置 → 首页配置」可改）
 （或用 Supabase CLI `supabase db push`；本指南用 SQL Editor，无需 service_role。）
-全部迁移幂等，可安全按序重跑 0001→0006。
+全部迁移幂等，可安全按序重跑 0001→0008。
 
 ## 3. 建管理员 + 关注册
 1. Authentication → Users → Add user → 填管理员邮箱+密码 → 创建后复制该用户 UID。

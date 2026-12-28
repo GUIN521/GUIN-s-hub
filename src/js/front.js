@@ -2,6 +2,7 @@
 // Markdown pipeline (marked + highlight.js + DOMPurify, ~260 kB) is lazy-loaded only when /about/ renders bio_md.
 import { esc, safeUrl, getSettings, getProfile, getPostsIndex, getTable } from './data.js';
 import { iconFor } from './icons.js';
+import { coordsText } from './coords.js';
 
 let _mdRendererPromise = null;
 async function getMdRenderer() {
@@ -27,6 +28,8 @@ export async function initFront() {
   document.querySelectorAll('.socials').forEach((el) => { const h = socialHtml(settings.socials); if (h) el.innerHTML = h; });
   const cr = document.querySelector('[data-copyright]'); if (cr && settings.copyright) cr.textContent = settings.copyright;
   const be = document.querySelector('[data-beian]'); if (be) { be.textContent = settings.beian || ''; be.hidden = !settings.beian; }
+  // Sea coordinates come from site_settings (key ocean_coords); the default is used when it is missing.
+  const co = document.querySelector('[data-coords]'); if (co) co.textContent = coordsText(settings.ocean_coords);
   const av = document.querySelector('[data-avatar]');
   const avUrl = profile && safeUrl(profile.avatar_url);
   if (av && avUrl) av.innerHTML = '<img src="' + esc(avUrl) + '" alt="avatar" style="width:100%;height:100%;border-radius:50%;object-fit:cover">';
