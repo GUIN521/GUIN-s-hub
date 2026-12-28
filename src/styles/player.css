@@ -87,7 +87,7 @@
   place-items: center;
   flex: none;
   border-radius: 50%;
-  font-family: var(--font-serif);
+  font-family: var(--font-body);
   font-size: 18px;
   line-height: 1;
   color: var(--bg-bot);

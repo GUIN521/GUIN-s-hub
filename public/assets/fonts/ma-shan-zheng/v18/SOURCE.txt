@@ -1,0 +1,27 @@
+Ma Shan Zheng — self-hosted web font package (v18 chunks)
+=========================================================
+
+Upstream font
+  Project    : Ma Shan Zheng (马善政), https://github.com/googlefonts/mashanzheng
+  Source file: https://raw.githubusercontent.com/google/fonts/main/ofl/mashanzheng/MaShanZheng-Regular.ttf
+               (google/fonts repository, ofl/mashanzheng, the same build Google Fonts
+               serves as v18 — confirmed via the fonts.googleapis.com CSS API on 2026-12-29)
+  License    : SIL Open Font License 1.1 — see OFL.txt in this folder. Free for
+               commercial and personal use; keep this OFL.txt when redistributing.
+
+Packaging
+  Date       : 2026-12-29
+  Tool       : cn-font-split 8.0.0 (https://github.com/KonghaYao/cn-font-split)
+  Command    : fontSplit({ input: MaShanZheng-Regular.ttf, chunkSize: 40*1024,
+               css: { fontFamily: 'Ma Shan Zheng', fontDisplay: 'swap' } })
+  Output     : 129 woff2 chunks (3938544 bytes total) + this file + OFL.txt
+  Served from: /assets/fonts/ma-shan-zheng/v18/<chunk>.woff2, declared by
+               src/styles/fonts.css (family 'Ma Shan Zheng', font-display: swap)
+
+Notes
+  - The font's cmap has no glyph for U+00B7 (·); that character falls back to the
+    next family in the CSS stack ('sans-serif') when it appears inside a title.
+  - To update: replace the TTF with the new upstream release, re-run the split,
+    put the chunks in a NEW versioned folder (e.g. v19) and update the paths in
+    src/styles/fonts.css — /assets/* is cached for one year (public/_headers),
+    so the folder name must change with the content.

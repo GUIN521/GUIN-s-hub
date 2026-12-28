@@ -1,7 +1,10 @@
 /* Design tokens — DESIGN.md v1.22. Graphite night-sea / paper daylight. */
 :root {
-  --font-sans: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
-  --font-serif: 'Guinsoo Serif Subset', Georgia, 'Songti SC', SimSun, serif;
+  /* Two-font system (fonts.css provides the webfont files):
+     --font-heading = brush-script section/main titles only; --font-body = everything else;
+     --font-mono stays functional (code blocks, editors, coordinate readouts). */
+  --font-heading: 'Ma Shan Zheng', sans-serif;
+  --font-body: 'LXGW WenKai', 'Kaiti SC', 'KaiTi', serif;
   --font-mono: ui-monospace, 'Cascadia Code', Consolas, 'Courier New', monospace;
   --space-1: 8px; --space-2: 16px; --space-3: 24px; --space-4: 32px; --space-6: 48px; --space-8: 64px; --space-12: 96px;
   --radius-card: 12px; --radius-pill: 999px; --radius-code: 8px;

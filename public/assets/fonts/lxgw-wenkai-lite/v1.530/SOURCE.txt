@@ -1,0 +1,30 @@
+LXGW WenKai Lite — self-hosted web font package (v1.530 Regular chunks)
+=======================================================================
+
+Upstream font
+  Project    : LXGW WenKai Lite (霞鹜文楷 精简版), https://github.com/lxgw/LxgwWenKai-Lite
+  Source file: https://github.com/lxgw/LxgwWenKai-Lite/releases/download/v1.530/LXGWWenKaiLite-Regular.ttf
+               (official release v1.530, published 2026-10-17)
+  License    : SIL Open Font License 1.1 — see OFL.txt in this folder. The license
+               header additionally permits subsetting / WOFF2 conversion "solely for
+               web font delivery", which is exactly how this folder is used. Keep this
+               OFL.txt when redistributing.
+
+Packaging
+  Date       : 2026-12-29
+  Tool       : cn-font-split 8.0.0 (https://github.com/KonghaYao/cn-font-split)
+  Command    : fontSplit({ input: LXGWWenKaiLite-Regular.ttf, chunkSize: 70*1024,
+               css: { fontFamily: 'LXGW WenKai', fontDisplay: 'swap' } })
+  Output     : 248 woff2 chunks (9219764 bytes total) + this file + OFL.txt
+  Served from: /assets/fonts/lxgw-wenkai-lite/v1.530/<chunk>.woff2, declared by
+               src/styles/fonts.css (family 'LXGW WenKai', font-display: swap)
+
+Notes
+  - "Lite" is the author's own trimmed edition: full coverage of common hanzi,
+    Latin, punctuation and kana; only a share of the rarest ideographs is dropped.
+  - Per-page cost thanks to unicode-range chunking (first visit, then immutable
+    cache): home ~0.6 MB, blog article ~0.65 MB, admin ~0.95 MB.
+  - To update: re-run the split with the new upstream release, put the chunks in a
+    NEW versioned folder (e.g. v1.540) and update the paths in src/styles/fonts.css
+    — /assets/* is cached for one year (public/_headers), so the folder name must
+    change with the content.

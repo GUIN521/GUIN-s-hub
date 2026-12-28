@@ -1,6 +1,8 @@
 /* P3 page-specific layouts: about / works / blog / links / 404. */
 .page-head { padding: var(--space-6) 0 var(--space-3); }
-.page-head h1 { font-size: 36px; margin: 0; }
+/* Section H1s (about / works / blog / links / archive / category / tag) use the brush-script
+   heading font; weight 400 because the face has no bold of its own. */
+.page-head h1 { font-family: var(--font-heading); font-size: 42px; line-height: 1.3; letter-spacing: .02em; font-weight: 400; margin: 0; }
 .page-head .sub { color: var(--text-sub); margin: var(--space-1) 0 0; }
 /* Section scenery: same palette, different quiet stories. No third-party image requests. */
 body.page-about { background-image: radial-gradient(ellipse at 88% 4%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 42%), linear-gradient(180deg, var(--bg-top), var(--bg-mid) 55%, var(--bg-bot)); }
@@ -81,7 +83,7 @@ body.page-blog::after { content: ''; position: fixed; inset: 64px 0 0; z-index: 
 .timeline { list-style: none; margin: var(--space-3) 0; padding: 0 0 0 var(--space-3); border-left: 2px solid var(--border); }
 .timeline li { position: relative; padding: 0 0 var(--space-3) var(--space-3); }
 .timeline li::before { content: ''; position: absolute; left: calc(-1 * var(--space-3) - 6px); top: 8px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
-.timeline .when { font-family: var(--font-mono); font-size: 13px; color: var(--text-sub); }
+.timeline .when { font-size: 13px; color: var(--text-sub); }
 .timeline h3 { margin: 2px 0; font-size: 18px; }
 .timeline p { margin: 0; color: var(--text-sub); font-size: 14px; }
 /* filter bar */
@@ -100,8 +102,10 @@ body.page-blog::after { content: ''; position: fixed; inset: 64px 0 0; z-index: 
 
 /* links / 404 */
 .nf { text-align: center; padding: 16vh 0; }
-.nf h1 { font-family: var(--font-serif); font-size: 40px; }
+/* The 404 headline keeps the brush-script title look (owner's call, 2026-12-29). */
+.nf h1 { font-family: var(--font-heading); font-size: 44px; line-height: 1.3; letter-spacing: .02em; font-weight: 400; }
 .nf p { color: var(--text-sub); }
+@media (max-width: 768px) { .page-head h1 { font-size: 32px; } .nf h1 { font-size: 30px; } }
 
 /* Blog & works list cards — frosted glass (index / archive / category / tag / works).
    The shared listPage template renders <div class="cards"><article class="card">…;
@@ -231,7 +235,7 @@ body.page-blog::after { content: ''; position: fixed; inset: 64px 0 0; z-index: 
   border-radius: 50%;
   background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--accent) 26%, var(--surface)), var(--surface));
   color: var(--accent);
-  font-family: var(--font-serif);
+  font-family: var(--font-body);
   font-size: 22px;
   font-weight: 600;
   line-height: 1;
