@@ -38,6 +38,9 @@
   text-decoration: none;
   color: inherit;
 }
+/* Hero-only: the borderless glyph sits a touch smaller (44px, centered in the 48px box)
+   than the footer's 48px. */
+.hero .social-dot svg { width: 44px; height: 44px; display: block; }
 .section-title { display: flex; align-items: baseline; justify-content: space-between; margin: var(--space-6) 0 var(--space-3); }
 .section-title h2 { font-size: 26px; margin: 0; }
 .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-3); }

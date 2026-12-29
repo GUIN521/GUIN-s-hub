@@ -25,3 +25,8 @@ Notes
     put the chunks in a NEW versioned folder (e.g. v19) and update the paths in
     src/styles/fonts.css — /assets/* is cached for one year (public/_headers),
     so the folder name must change with the content.
+  - The chunk names preloaded in page heads (index.html, the inner pages'
+    <link rel="preload"> tags, and the headingPreloads helper in
+    scripts/build-ssg.js, which maps the generated list/taxonomy pages' h1 to
+    chunks via src/styles/fonts.css) are bound to THIS chunk set: a re-split or
+    version bump changes every name, so update those preloads in the same change.

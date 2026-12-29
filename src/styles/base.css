@@ -85,3 +85,9 @@ input:disabled, textarea:disabled, select:disabled { opacity: .55; cursor: not-a
 .footer .socials { margin-left: auto; display: flex; gap: var(--space-2); }
 .social-dot { width: 48px; height: 48px; border: 2px solid var(--text-sub); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: var(--text-sub); font-family: var(--font-mono); font-size: 12px; transition: background var(--dur-fast), color var(--dur-fast); }
 .social-dot:hover { background: var(--accent); border-color: var(--accent); color: var(--bg-bot); text-decoration: none; }
+/* Icon dots (GitHub disc) drop the circular frame — the glyph IS the button at 48px, the same
+   footprint as the old bordered dot; :has(svg) leaves text-label dots bordered as before. */
+.social-dot:has(svg) { border: none; }
+.social-dot svg { width: 48px; height: 48px; display: block; }
+/* Icon dots hover as the glyph itself (accent via currentColor) — no filled circle appears. */
+.social-dot:has(svg):hover { background: transparent; color: var(--accent); }

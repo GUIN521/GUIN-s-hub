@@ -1,7 +1,9 @@
 // Mouse-driven ambience, restored from the original ambient.js as its own small module:
 //   - cursor spotlight: a fixed soft-glow layer that eases toward the pointer
 //   - background parallax: --ambient-px / --ambient-py on :root, read by the layer rules in cursor-fx.css
-// The constants below (follow factors, ±18px range, radius bounds) match the original implementation.
+// The constants below (±18px range, radius bounds) match the original implementation; the two
+// follow factors are raised above the original values so the glow tracks the pointer without
+// the laggy trailing feel (see the per-constant notes).
 // Only fine pointers (mouse / trackpad) and never under prefers-reduced-motion. One shared rAF loop
 // runs while something is still easing and stops as soon as it settles — no idle animation loop.
 // Everything is bound once on window/document and the glow node is data-pjax-persist, so PJAX swaps
@@ -9,8 +11,8 @@
 const FINE_POINTER = '(hover: hover) and (pointer: fine)';
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 const PARALLAX_RANGE = 18; // px, same as the original parallax
-const SPOT_FOLLOW = 0.14; // per 60 Hz frame — original cursor glow easing
-const PARALLAX_FOLLOW = 0.08; // per 60 Hz frame — original parallax easing
+const SPOT_FOLLOW = 0.30; // per 60 Hz frame — above the original 0.14 so the glow settles in ~0.1 s instead of trailing ~111 px behind at 1000 px/s
+const PARALLAX_FOLLOW = 0.14; // per 60 Hz frame — above the original 0.08 so the background parallax keeps pace with the glow
 const SPOT_RADIUS_MIN = 360;
 const SPOT_RADIUS_MAX = 640;
 const SPOT_RADIUS_VW = 0.42;

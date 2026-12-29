@@ -23,12 +23,44 @@ function loadEnv() {
 }
 const SAFE_SLUG = /^[\p{L}\p{N}_-]+$/u;
 const SITE = 'https://losseaist.cn';
-function head(title, desc, canonical, extra = '', ogType = 'website') {
+// Heading-font (Ma Shan Zheng) chunk preloads: map each page's h1 characters to their
+// woff2 chunks via fonts.css unicode-ranges, so a first visit renders the brush script
+// without a fallback flash. Chunk names are bound to the split — see the font folder's SOURCE.txt.
+const headingChunkOf = (() => {
+  const css = readFileSync(ROOT + '/src/styles/fonts.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const map = new Map();
+  for (const [, body] of css.matchAll(/@font-face\s*\{([^}]*)\}/g)) {
+    if (!/font-family:\s*["']?Ma Shan Zheng["']?/.test(body)) continue;
+    const url = (body.match(/url\(['"]?([^)'"]+?)['"]?\)/) || [])[1];
+    const range = (body.match(/unicode-range:\s*([^;}]+)/) || [])[1];
+    if (!url || !range) continue;
+    for (const part of range.split(',')) {
+      const m = part.trim().match(/^U\+([0-9A-Fa-f?]+)(?:-([0-9A-Fa-f?]+))?$/);
+      if (!m) continue;
+      const lo = parseInt(m[1].replace(/\?/g, '0'), 16), hi = parseInt((m[2] || m[1]).replace(/\?/g, 'f'), 16);
+      for (let cp = lo; cp <= hi; cp++) if (!map.has(cp)) map.set(cp, url);
+    }
+  }
+  return map;
+})();
+function headingPreloads(text) {
+  const seen = new Set(); const urls = [];
+  for (const ch of String(text)) {
+    const cp = ch.codePointAt(0);
+    if (seen.has(cp)) continue;
+    seen.add(cp);
+    const url = headingChunkOf.get(cp);
+    if (url && !urls.includes(url)) urls.push(url);
+  }
+  return urls.map((u) => '<link rel="preload" href="' + u + '" as="font" type="font/woff2" crossorigin />').join('');
+}
+function head(title, desc, canonical, extra = '', ogType = 'website', preloads = '') {
   return '<!DOCTYPE html><html lang="zh-CN" data-theme="dark"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">' +
     '<title>' + esc(title) + '</title><meta name="description" content="' + esc(desc) + '">' +
     '<link rel="canonical" href="' + esc(canonical) + '">' +
     '<meta property="og:title" content="' + esc(title) + '"><meta property="og:description" content="' + esc(desc) + '"><meta property="og:url" content="' + esc(canonical) + '"><meta property="og:type" content="' + esc(ogType) + '">' +
     '<link rel="icon" type="image/png" href="/favicon.png">' +
+    preloads +
     '<script>(function(){try{var t=localStorage.getItem(\'guinsoo-theme\');if(t!==\'light\'&&t!==\'dark\')t=\'dark\';document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme=\'dark\';}})();</script>' +
     '<link rel="stylesheet" href="/src/styles/tokens.css"><link rel="stylesheet" href="/src/styles/base.css"><link rel="stylesheet" href="/src/styles/pages.css"><link rel="stylesheet" href="/src/styles/article.css">' + extra + '</head><body class="page-blog"><div data-nav></div>';
 }
@@ -37,6 +69,8 @@ function postPage(p, catName, tagNames, prev, next) {
   const { html, toc, words, minutes } = render(p.content_md || '');
   const canon = SITE + '/blog/' + encodeURIComponent(p.slug) + '/';
   const cover = safeUrl(p.cover_url);
+  // Post h1s render in the body font (article.css sets no heading family on .article-head h1),
+  // so they get no heading-font preloads — only the list/taxonomy pages need them.
   return head(p.title + ' · Guinsoo', p.excerpt || p.title, canon, '', 'article') +
     '<main class="wrap"><div class="article-layout"><article>' +
     '<header class="article-head"><div class="article-meta"><span class="chip">' + esc(catName) + '</span><span>' + esc((p.published_at || '').slice(0, 10)) + '</span><span>约 ' + words + ' 字</span><span>预计 ' + minutes + ' 分钟</span></div><h1>' + esc(p.title) + '</h1></header>' +
@@ -67,12 +101,12 @@ function listPage(title, desc, canon, items, emptyMsg, opts = {}) {
       '</div>' +
       (tags.length ? '<div class="work-tags">' + tags.map((t) => '<a class="chip" href="/blog/tag/' + esc(encodeURIComponent(t.slug)) + '/">#' + esc(t.name) + '</a>').join('') + '</div>' : '') +
       '<p class="filter-meta">共 <span data-count>' + items.length + '</span> 篇</p>';
-    return head(title, desc, canon) + '<main class="wrap"><div class="page-head"><h1>' + esc(title) + '</h1>' + sub + '</div>' +
+    return head(title, desc, canon, '', 'website', headingPreloads(title)) + '<main class="wrap"><div class="page-head"><h1>' + esc(title) + '</h1>' + sub + '</div>' +
       '<div data-filter-scope>' + filterBar +
       (items.length ? '<div class="cards">' + cards + '</div><div class="empty" data-filter-empty hidden>没有匹配的文章。</div>' : '<div class="empty" data-filter-empty>' + esc(emptyMsg) + '</div>') +
       '</div></main>' + tail;
   }
-  return head(title, desc, canon) + '<main class="wrap"><div class="page-head"><h1>' + esc(title) + '</h1>' + sub + '</div>' +
+  return head(title, desc, canon, '', 'website', headingPreloads(title)) + '<main class="wrap"><div class="page-head"><h1>' + esc(title) + '</h1>' + sub + '</div>' +
     (items.length ? '<div class="cards">' + cards + '</div>' : '<div class="empty">' + esc(emptyMsg) + '</div>') +
     '</main>' + tail;
 }
@@ -82,7 +116,7 @@ function taxIndexPage(title, desc, canon, kind, entries, countFn) {
   const body = entries.length
     ? '<div class="cards">' + entries.map((e) => '<article class="card"><h3><a href="' + base + esc(encodeURIComponent(e.slug)) + '/">' + prefix + esc(e.name) + '</a></h3><p class="meta">共 ' + countFn(e) + ' 篇</p></article>').join('') + '</div>'
     : '<div class="empty">暂无' + (kind === 'category' ? '分类' : '标签') + '。</div>';
-  return head(title, desc, canon) + '<main class="wrap"><div class="page-head"><h1>' + esc(title) + '</h1><p class="sub"><a href="/blog/">← 返回博客</a> · <a href="/blog/archive/">归档</a></p></div>' + body + '</main>' + tail;
+  return head(title, desc, canon, '', 'website', headingPreloads(title)) + '<main class="wrap"><div class="page-head"><h1>' + esc(title) + '</h1><p class="sub"><a href="/blog/">← 返回博客</a> · <a href="/blog/archive/">归档</a></p></div>' + body + '</main>' + tail;
 }
 export async function runSSG() {
   const env = loadEnv();
