@@ -91,3 +91,10 @@ input:disabled, textarea:disabled, select:disabled { opacity: .55; cursor: not-a
 .social-dot svg { width: 48px; height: 48px; display: block; }
 /* Icon dots hover as the glyph itself (accent via currentColor) — no filled circle appears. */
 .social-dot:has(svg):hover { background: transparent; color: var(--accent); }
+/* Home sea canvas (created by src/js/sea.js with data-pjax-persist): one transparent fixed layer at z-0.
+   It sits above the body background and below #cursor-glow (also z-0, appended after it) and below body > main
+   (z-index:1, so hero, boats, coords and solid log cards paint over it). Hidden by default on every page;
+   sea.js only adds .is-active on the home session. Lives here in base.css (not home.css) so PJAX's stylesheet
+   sync never removes the rule that hides it on inner pages. */
+.sea-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; display: none; }
+.sea-canvas.is-active { display: block; }

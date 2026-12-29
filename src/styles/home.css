@@ -52,95 +52,52 @@
 .card h3 { margin: var(--space-2) 0 var(--space-1); font-size: 19px; }
 .card p { color: var(--text-sub); font-size: 14px; margin: 0; }
 .card .meta { color: var(--text-sub); font-size: 13px; margin-top: var(--space-2); }
-/* Scene layer: full-viewport first screen — character art, moon / sun and the sea. The sea is three irregular
-   inline-SVG wave layers (far → near) drifting very slowly, a haze band at the horizon and a light path under
-   the moon / sun. Pure CSS + SVG: no script, compositor-only transforms, still under prefers-reduced-motion. */
+/* Scene layer: full-viewport first screen — character art, moon / sun and the sea. The sea itself is drawn on a
+   single transparent fixed Canvas by src/js/sea.js (z-index 0, below main); the sky, character, moon/sun, boats
+   and coordinates stay right here on their original CSS geometry. */
 :root[data-theme='dark'] .only-light { display: none; }
 :root[data-theme='light'] .only-dark { display: none; }
+/* Typed registration lets JS read the resolved px value of --sea-h (unregistered custom properties keep the
+   literal "clamp(...)" token text); layout results of --sea-h itself are unchanged. */
+@property --sea-h { syntax: '<length>'; inherits: true; initial-value: 148px; }
 .scene {
-  /* --sea-h is the horizon height: the sea, the character's feet and the boats all line up on it.
-     The sea's internal geometry below is expressed as ratios of --sea-h so the layers keep their spacing at any size. */
+  /* --sea-h is the horizon height: the sea, the character's feet and the boats all line up on it. */
   --sea-h: clamp(128px, 17vh, 168px);
   position: relative;
   width: 100%;
   min-height: 520px;
   overflow: hidden;
-  /* Dark theme: graphite sky, deep blue-grey water that keeps its detail (no pure black). */
+  /* Dark theme: graphite sky that lightens toward the horizon; warm-grey water edge handled by the sea canvas. */
   --sky-horizon: #262c36;
-  --haze: rgba(143, 182, 201, .16);
-  --horizon-line: rgba(143, 182, 201, .2);
-  --w-far: #2a313c;
-  --w-mid: #222933;
-  --w-near: #1b2129;
-  --w-near-deep: #171c23;
-  --crest: rgba(198, 216, 232, .22);
-  --glint: 214, 228, 245;
-  --glint-strength: .55;
   --ship: #0e1217;
   --coords-ink: #c2ccd6;
 }
 :root[data-theme='light'] .scene {
-  /* Paper-warm sky over low-saturation blue-grey water: bright and airy, never pure white or saturated blue. */
+  /* Paper-warm sky: bright and airy, never pure white. */
   --sky-horizon: #e6ecec;
-  --haze: rgba(46, 111, 158, .1);
-  --horizon-line: rgba(90, 113, 134, .22);
-  --w-far: #c6d3db;
-  --w-mid: #b1c3cf;
-  --w-near: #9db1c1;
-  --w-near-deep: #93a8b8;
-  --crest: rgba(255, 255, 255, .38);
-  --glint: 255, 246, 224;
-  --glint-strength: .75;
   --ship: #56697a;
   --coords-ink: #2a3b4b;
 }
-/* The sky lightens a little toward the horizon (atmospheric perspective). */
-.scene::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 25%, var(--sky-horizon)); pointer-events: none; }
+/* The sky lightens a little toward the horizon (atmospheric perspective). Clipped at the horizon so the same
+   gradient never paints over the fixed z-0 sea canvas below it; pixels above the horizon are untouched. */
+.scene::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 25%, var(--sky-horizon)); clip-path: inset(0 0 var(--sea-h) 0); pointer-events: none; }
 .eren { position: absolute; left: clamp(0px, 2vw, 32px); bottom: var(--sea-h); height: min(73%, 656px); max-height: calc(100% - var(--sea-h) - 16px); width: auto; opacity: .95; mask-image: linear-gradient(180deg, #000 82%, transparent); -webkit-mask-image: linear-gradient(180deg, #000 82%, transparent); }
 .light-left-lines { position: absolute; left: clamp(40px, 6vw, 110px); bottom: var(--sea-h); height: min(73%, 656px); max-height: calc(100% - var(--sea-h) - 16px); width: auto; opacity: .6; mix-blend-mode: multiply; mask-image: linear-gradient(to right, transparent, #000 50px, #000 calc(100% - 30px), transparent), linear-gradient(to bottom, #000 72%, transparent); mask-composite: intersect; -webkit-mask-image: linear-gradient(to right, transparent, #000 50px, #000 calc(100% - 30px), transparent), linear-gradient(to bottom, #000 72%, transparent); -webkit-mask-composite: source-in; }
 .moon { position: absolute; top: 20px; right: 120px; width: 40px; height: 40px; border-radius: 50%; background: #E6E8EB; box-shadow: 0 0 48px 22px rgba(230, 232, 235, .12); }
 .sun { position: absolute; top: 20px; right: 120px; width: 40px; height: 40px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 48px 22px color-mix(in srgb, var(--accent) 14%, transparent); }
 
-/* --- sea --- */
-.ocean { position: absolute; left: 0; right: 0; bottom: 0; height: var(--sea-h); pointer-events: none; mask-image: linear-gradient(180deg, #000 calc(100% - var(--sea-h) * 0.26), transparent); -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - var(--sea-h) * 0.26), transparent); }
-/* A faint horizon inside the far crest; the haze band above it does the soft blending. */
-.ocean::before { content: ''; position: absolute; left: 0; right: 0; top: calc(var(--sea-h) * 0.042); height: 1px; background: var(--horizon-line); }
-.ocean-haze { position: absolute; left: 0; right: 0; bottom: 100%; height: calc(var(--sea-h) * 0.42); background: linear-gradient(180deg, transparent, var(--haze)); }
-/* Each layer = a wavy SVG crest on top of a solid fill. The SVG is one 1440-wide tile stretched to 200% of the
-   viewport; every path starts and ends at the same height with a flat tangent, so the loop never shows a seam.
-   The crest fill starts in the colour of the water behind it and shades into the layer's own colour, so the sea
-   is one continuous tone from the horizon down — only the crest lines mark the layers. */
-.layer { position: absolute; left: 0; bottom: 0; width: 200%; will-change: transform; animation: ocean-drift linear infinite; }
-.layer .wave { display: block; width: 100%; }
-.layer .fill { fill: var(--layer-fill); }
-.layer .crest { fill: none; stroke: var(--crest); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.layer .crest.faint { opacity: .4; }
-.layer .crest.fainter { opacity: .28; }
-.layer .crest.faintest { opacity: .18; }
-.layer-far { --layer-fill: var(--w-far); height: 100%; background: var(--w-far); animation-duration: 90s; }
-.layer-far .wave { height: calc(var(--sea-h) * 0.0926); }
-.layer-mid { height: calc(var(--sea-h) * 0.9167); background: var(--w-mid); animation-duration: 60s; animation-direction: reverse; }
-.layer-mid .wave { height: calc(var(--sea-h) * 0.1574); }
-.layer-near { height: calc(var(--sea-h) * 0.7037); background: var(--w-near-deep); animation-duration: 40s; }
-.layer-near .wave { height: calc(var(--sea-h) * 0.5556); }
-@keyframes ocean-drift { to { transform: translateX(-50%); } }
-/* Light path under the moon / sun: a narrow cone of light that opens toward the viewer (conic gradient from the
-   horizon, soft angular edges) plus a few blurred glints at irregular heights. Static — the slow drift of the
-   layers carries the motion. Kept faint: it should read as light on water, not a spotlight. */
-.ocean-light { position: absolute; top: 0; bottom: 0; right: 20px; width: 240px; filter: blur(3px); mix-blend-mode: screen; -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, .45) 45%, transparent 95%); mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, .45) 45%, transparent 95%); background: radial-gradient(50px 5px at 49% 7%, rgba(var(--glint), calc(var(--glint-strength) * .5)), transparent 70%), radial-gradient(80px 7px at 52% 19%, rgba(var(--glint), calc(var(--glint-strength) * .45)), transparent 70%), radial-gradient(64px 6px at 46% 31%, rgba(var(--glint), calc(var(--glint-strength) * .4)), transparent 70%), radial-gradient(120px 9px at 51% 46%, rgba(var(--glint), calc(var(--glint-strength) * .34)), transparent 70%), radial-gradient(92px 8px at 47% 63%, rgba(var(--glint), calc(var(--glint-strength) * .28)), transparent 70%), radial-gradient(170px 13px at 50% 84%, rgba(var(--glint), calc(var(--glint-strength) * .22)), transparent 70%), conic-gradient(from 180deg at 50% 0%, rgba(var(--glint), calc(var(--glint-strength) * .5)) 0deg 6deg, transparent 13deg, transparent 347deg, rgba(var(--glint), calc(var(--glint-strength) * .5)) 354deg 360deg); }
-:root[data-theme='light'] .ocean-light { mix-blend-mode: normal; }
+/* --- sea (drawn by src/js/sea.js on one transparent fixed canvas below main) --- */
 /* Two distant boats on the horizon: hull + mast, no glow. */
 .ship { position: absolute; bottom: calc(var(--sea-h) * 0.958); width: 9px; height: 3px; border-radius: 0 0 4px 4px; background: var(--ship); opacity: .85; }
 .ship::after { content: ''; position: absolute; left: 4px; top: -6px; width: 1px; height: 6px; background: var(--ship); }
 .ship.s1 { left: 24%; } .ship.s2 { left: 47%; }
 /* Sea coordinates from site_settings (src/js/coords.js), sitting on the near water above the music player. */
 .coords { position: absolute; left: 28px; bottom: 84px; font-family: var(--font-mono); font-size: 12px; letter-spacing: .02em; color: var(--coords-ink); }
-@media (prefers-reduced-motion: reduce) { .layer { animation: none; } }
 @media (max-width: 1399px) { .eren { left: 0; height: min(70%, 620px); } }
 /* First-screen scene: full viewport height so the whole scene is visible on entry. */
 .scene { height: calc(100vh - 64px); min-height: 600px; }
 .hero-overlay { position: absolute; top: clamp(24px, 6vh, 64px); left: 50%; transform: translateX(-50%); width: min(92%, 720px); margin: 0; padding: 0; z-index: 2; }
-@media (max-width: 768px) { .scene { --sea-h: clamp(112px, 15vh, 136px); min-height: 560px; } .eren { left: 0; height: 30%; } .light-left-lines { left: -30px; height: 34%; opacity: .25; } .moon, .sun { top: 12px; right: 16px; width: 28px; height: 28px; } .ocean-light { right: -30px; width: 120px; } .coords { left: 14px; bottom: 72px; } }
+@media (max-width: 768px) { .scene { --sea-h: clamp(112px, 15vh, 136px); min-height: 560px; } .eren { left: 0; height: 30%; } .light-left-lines { left: -30px; height: 34%; opacity: .25; } .moon, .sun { top: 12px; right: 16px; width: 28px; height: 28px; } .coords { left: 14px; bottom: 72px; } }
 
 /* One-shot entrance for the hero rows and the latest-post cards (src/js/reveal.js). */
 @keyframes home-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }

@@ -17,6 +17,16 @@ html {
   to { opacity: 1; transform: translateY(0); }
 }
 
+@keyframes sea-vt-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes sea-vt-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
     navigation: auto;
@@ -38,6 +48,23 @@ html {
   main { view-transition-name: site-main; }
   .nav { view-transition-name: site-nav; }
   .music-player { view-transition-name: site-player; }
+  /* Fixed sea canvas (body child, z-0): own snapshot during PJAX so it crossfades/fades in place at its own
+     stacking slot instead of popping in the root snapshot or riding inside main's slide. */
+  .sea-canvas { view-transition-name: site-sea; }
+
+  ::view-transition-group(site-sea) {
+    animation: none;
+  }
+
+  ::view-transition-old(site-sea) {
+    animation: sea-vt-out 200ms ease both;
+    mix-blend-mode: normal;
+  }
+
+  ::view-transition-new(site-sea) {
+    animation: sea-vt-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    mix-blend-mode: normal;
+  }
 
   /* The fixed background pictures live outside <main> (body pseudo-elements and
      the about / links ornaments). They get their own names, one pair per page,
@@ -117,7 +144,8 @@ html {
 :root[data-theme-transition='circle'] body.page-works::after,
 :root[data-theme-transition='circle'] body.page-blog::before,
 :root[data-theme-transition='circle'] body.page-blog::after,
-:root[data-theme-transition='circle'] .page-boats {
+:root[data-theme-transition='circle'] .page-boats,
+:root[data-theme-transition='circle'] .sea-canvas {
   view-transition-name: none;
 }
 
