@@ -10,10 +10,13 @@ body > .footer { position: relative; z-index: 1; }
 .cursor-glow { display: none; }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  /* Deep theme: the original ambient.js glow — warm gold (232,180,90) over a faint cool centre
-     (214,228,255). JS drives transform + opacity and sets --glow-d (2 × radius:
+  /* Deep-sea moonlight: an ice-blue core, pale-blue middle and silver-blue-grey falloff.
+     JS drives transform + opacity and sets --glow-d (2 × radius:
      max(360, min(viewport width * .42, 640))). */
   .cursor-glow {
+    --glow-core: 198, 228, 255;
+    --glow-mid: 162, 199, 228;
+    --glow-edge: 145, 169, 190;
     display: block;
     position: fixed;
     left: 0;
@@ -26,16 +29,19 @@ body > .footer { position: relative; z-index: 1; }
     opacity: 0;
     will-change: transform, opacity;
     background:
-      radial-gradient(closest-side, rgba(232, 180, 90, .11) 0%, rgba(232, 180, 90, .045) 45%, rgba(232, 180, 90, 0) 100%),
-      radial-gradient(circle min(calc(var(--glow-d, 1208px) * 0.24), 280px) at 50% 50%, rgba(214, 228, 255, .05) 0%, rgba(214, 228, 255, 0) 100%);
+      radial-gradient(closest-side, rgba(var(--glow-mid), .13) 0%, rgba(var(--glow-mid), .085) 30%, rgba(var(--glow-edge), .035) 62%, rgba(var(--glow-edge), 0) 100%),
+      radial-gradient(circle min(calc(var(--glow-d, 1208px) * 0.24), 280px) at 50% 50%, rgba(var(--glow-core), .18) 0%, rgba(var(--glow-core), .10) 38%, rgba(var(--glow-core), 0) 100%);
   }
 
-  /* Light theme: a warm champagne-to-amber gold soft glow (own design, not the dark stops):
-     an amber core keeps the pointer position readable, champagne middle spreads softly, edges vanish. */
+  /* Sea daylight, pink variant: a soft warm-white centre over a restrained rose-pink halo. The stronger
+     rose midtones keep it visible on paper-light backgrounds without a champagne or golden cast. */
   :root[data-theme='light'] .cursor-glow {
+    --glow-core: 255, 249, 252;
+    --glow-mid: 214, 138, 168;
+    --glow-edge: 222, 192, 204;
     background:
-      radial-gradient(closest-side, rgba(212, 154, 66, .34) 0%, rgba(224, 172, 92, .22) 30%, rgba(240, 212, 158, .10) 62%, rgba(240, 212, 158, 0) 100%),
-      radial-gradient(circle min(calc(var(--glow-d, 1208px) * 0.24), 280px) at 50% 50%, rgba(200, 130, 44, .16) 0%, rgba(200, 130, 44, 0) 100%);
+      radial-gradient(closest-side, rgba(var(--glow-mid), .24) 0%, rgba(var(--glow-mid), .16) 30%, rgba(var(--glow-edge), .065) 62%, rgba(var(--glow-edge), 0) 100%),
+      radial-gradient(circle min(calc(var(--glow-d, 1208px) * 0.24), 280px) at 50% 50%, rgba(var(--glow-core), .82) 0%, rgba(var(--glow-core), .42) 38%, rgba(var(--glow-core), 0) 100%);
   }
 
   /* Background parallax: the original fixed scenery layers (1.05 scale so a ±18px shift never
