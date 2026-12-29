@@ -10,6 +10,7 @@ import { initReveal } from './reveal.js';
 import { initCursorFx } from './cursor-fx.js';
 import { initSea } from './sea.js';
 import { initPjax } from './pjax.js';
+import './easterEgg.js';
 
 // Everything that depends on the current <main> goes through here. PJAX calls it
 // again right after swapping in the next page's content.

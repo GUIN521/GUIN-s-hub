@@ -1,0 +1,21 @@
+/* TEAM */
+Creator: Guinsoo
+Site: https://losseaist.cn
+GitHub: https://github.com/GUIN521
+Location: Earth (probably debugging CSS)
+
+/* THANKS */
+Open Source: Vite, Marked.js, DOMPurify, highlight.js
+Infra: Supabase, Cloudflare Pages, GitHub Actions
+Fuel: Late-night music, anime & curiosity
+
+/* SITE */
+Last update: 2026/12/29
+Language: Chinese (Simplified)
+Standards: HTML5, CSS3, ES Modules
+Philosophy: 海的那边是什么
+
+/* NOTE */
+If you're reading this instead of just browsing, hi fellow human!
+Here's a tiny souvenir for stopping by:
+5rW355qE6YKj6L655piv5LiL5LiA5LiqIDIwMCBPSw==

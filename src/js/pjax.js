@@ -215,11 +215,12 @@ export function initPjax(onEnhance) {
     syncMeta(doc, url);
   }
 
-  async function commit(doc, url, opts) {
+  async function commit(doc, url, opts, mySeq) {
     let applied = false;
     const run = async () => {
+      if (mySeq !== seq) return; // stale: a newer navigation already took over
       await syncStyles(doc, url);
-      if (applied) return;
+      if (applied || mySeq !== seq) return; // re-check after the stylesheet wait: never overwrite the newer page
       applyDocument(doc, url);
       applied = true;
       if (opts.push) {
@@ -239,10 +240,14 @@ export function initPjax(onEnhance) {
     if (supportsViewTransition && !reduceMotion()) {
       try {
         const vt = document.startViewTransition(run);
+        // An interrupted transition rejects both `ready` and `finished`; commit uses neither,
+        // so silence them to avoid unhandled promise rejections in the console.
+        vt.ready.catch(() => {});
+        vt.finished.catch(() => {});
         await vt.updateCallbackDone;
         return;
       } catch (error) {
-        if (applied) return;
+        if (applied || mySeq !== seq) return;
         console.warn('PJAX: view transition unavailable, swapping without it.', error);
       }
     }
@@ -257,7 +262,7 @@ export function initPjax(onEnhance) {
       if (mySeq !== seq) return;
       const doc = new DOMParser().parseFromString(html, 'text/html');
       if (!doc.querySelector('main')) throw new Error('PJAX target has no <main>');
-      await commit(doc, url, opts);
+      await commit(doc, url, opts, mySeq);
       if (mySeq === seq) navigating = false;
     } catch (error) {
       if (mySeq !== seq) return;

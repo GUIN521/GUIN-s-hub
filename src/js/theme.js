@@ -50,6 +50,8 @@ export function initTheme() {
         },
       );
     }).catch(() => {});
-    vt.finished.finally(() => { delete root.dataset.themeTransition; });
+    // Cleanup must run even when the transition is skipped (newer ViewTransition), and the
+    // rejection that comes with skipping must not surface as an unhandled promise rejection.
+    vt.finished.finally(() => { delete root.dataset.themeTransition; }).catch(() => {});
   });
 }
