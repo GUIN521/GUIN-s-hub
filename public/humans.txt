@@ -19,3 +19,5 @@ Philosophy: 海的那边是什么
 If you're reading this instead of just browsing, hi fellow human!
 Here's a tiny souvenir for stopping by:
 5rW355qE6YKj6L655piv5LiL5LiA5LiqIDIwMCBPSw==
+
+# Open DevTools (F12) and run sea()
