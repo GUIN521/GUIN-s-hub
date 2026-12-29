@@ -185,7 +185,7 @@ export async function runSSG() {
   writeFileSync(ROOT + '/public/posts-index.json', JSON.stringify(posts.map((p) => ({ slug: p.slug, title: p.title, excerpt: p.excerpt, category: (catById[p.category_id] || {}).slug || '', tags: tagsOf(p.id).map((t) => t.slug), published_at: p.published_at, is_pinned: p.is_pinned }))));
   const urls = ['/', '/about/', '/works/', '/blog/', '/blog/archive/', '/blog/category/', '/blog/tag/', '/links/', ...posts.map((p) => '/blog/' + encodeURIComponent(p.slug) + '/'), ...catsR.data.map((c) => '/blog/category/' + encodeURIComponent(c.slug) + '/'), ...tagsR.data.map((t) => '/blog/tag/' + encodeURIComponent(t.slug) + '/')];
   writeFileSync(ROOT + '/public/sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + urls.map((u) => '<url><loc>' + esc(SITE + u) + '</loc></url>').join('') + '</urlset>');
-  writeFileSync(ROOT + '/public/robots.txt', 'User-agent: *\nAllow: /\nSitemap: ' + SITE + '/sitemap.xml\n');
+  // robots.txt is hand-maintained in public/ (easter-egg header + rules) — never generate it here.
   writeFileSync(out + '/manifest.json', JSON.stringify(manifest));
   console.log('SSG generated ' + manifest.length + ' pages, ' + posts.length + ' posts, sitemap ' + urls.length + ' urls');
   return { pages: manifest.length, posts: posts.length };
